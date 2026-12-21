@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vercel/
+.env*
+!.env.example
+*.tsbuildinfo
+.DS_Store
+*.log
+public/avatar.jpg
+design/*
+!design/check-*.mjs
+!design/check-journey.ts
+!design/journey-preview.jpg

@@ -1,0 +1,122 @@
+import { motion } from 'motion/react';
+import { Github, Globe } from 'lucide-react';
+import { PROFILE, type Lang } from '../data/profile';
+
+interface NavbarProps {
+  lang: Lang;
+  onLangChange: (lang: Lang) => void;
+  activeChapter: number;
+  onNavigate: (indexOrId: number | string) => void;
+}
+
+export function Navbar({ lang, onLangChange, activeChapter, onNavigate }: NavbarProps) {
+  const links = [
+    { id: 'experience', chapterIndex: 1, label: PROFILE.nav.experience[lang], num: '02' },
+    { id: 'projects', chapterIndex: 2, label: PROFILE.nav.projects[lang], num: '03' },
+    { id: 'skills', chapterIndex: 3, label: PROFILE.nav.skills[lang], num: '04' },
+    { id: 'contact', chapterIndex: 4, label: PROFILE.nav.contact[lang], num: '05' },
+  ];
+
+  return (
+    <header className="fixed top-0 inset-x-0 z-50 border-b border-white/[0.06] bg-[#07090e]/70 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate(0);
+          }}
+          aria-label={lang === 'vi' ? `${PROFILE.shortName} · Về đầu trang` : `${PROFILE.shortName} · Back to top`}
+          className="group flex min-h-11 shrink-0 items-center gap-2.5 rounded-full text-sm font-semibold tracking-tight text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+        >
+          <img
+            src={PROFILE.avatar}
+            alt=""
+            width={36}
+            height={36}
+            className="size-9 rounded-full object-cover ring-1 ring-white/15 transition-shadow duration-150 group-hover:ring-emerald-300/70"
+          />
+          <span className="whitespace-nowrap font-display tracking-tight sm:text-base">
+            {PROFILE.shortName}
+          </span>
+        </a>
+
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+          {links.map((link) => {
+            const isActive = activeChapter === link.chapterIndex;
+            return (
+              <a
+                key={link.id}
+                href={`#${link.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(link.chapterIndex);
+                }}
+                className={`group flex items-center gap-1.5 rounded-lg px-1.5 lg:px-3 py-1.5 text-sm transition-colors ${
+                  isActive
+                    ? 'bg-emerald-500/10 text-emerald-200'
+                    : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100'
+                }`}
+              >
+                <span
+                  className={`font-mono text-[11px] ${
+                    isActive
+                      ? 'text-emerald-300'
+                      : 'text-emerald-400/70 group-hover:text-emerald-300'
+                  }`}
+                >
+                  {link.num}
+                </span>
+                <span>{link.label}</span>
+              </a>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-2.5">
+          {/* VI / EN Toggle */}
+          <div
+            className="relative flex items-center rounded-full border border-white/10 bg-white/[0.03] p-0.5"
+            role="group"
+            aria-label="Language switcher"
+          >
+            <Globe className="ml-2 mr-1 hidden h-3.5 w-3.5 min-[360px]:block text-zinc-500" />
+            {(['vi', 'en'] as const).map((code) => {
+              const active = lang === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => onLangChange(code)}
+                  aria-pressed={active}
+                  className={`relative z-10 cursor-pointer rounded-full px-2.5 py-1 font-mono text-xs font-medium uppercase transition-colors ${
+                    active ? 'text-zinc-950' : 'text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="lang-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 -z-10 rounded-full bg-emerald-400"
+                    />
+                  )}
+                  {code}
+                </button>
+              );
+            })}
+          </div>
+
+          <a
+            href={PROFILE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub Profile"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-300 transition-colors hover:border-emerald-400/40 hover:bg-emerald-500/10 hover:text-emerald-300"
+          >
+            <Github className="h-4 w-4" />
+          </a>
+        </div>
+      </div>
+    </header>
+  );
+}

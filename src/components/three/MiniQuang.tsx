@@ -39,7 +39,6 @@ export function MiniQuang({ lang }: { lang: Lang }) {
   const actor = useRef<ReturnType<typeof createQuangMotion> | null>(null);
   const [selected, select] = useState(2);
   const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
   const [chapter, setChapter] = useState(-1);
   const [skill, setSkill] = useState(0);
   const invalidate = useRef(() => {});
@@ -56,7 +55,6 @@ export function MiniQuang({ lang }: { lang: Lang }) {
     try {
       renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
     } catch {
-      setFailed(true);
       return;
     }
     const workers = navigator.hardwareConcurrency >= 8 ? 2 : 1;
@@ -212,14 +210,12 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       () => {
         cancelFrame(raf);
         setReady(false);
-        setFailed(true);
       },
       { signal },
     );
     canvas.addEventListener(
       'webglcontextrestored',
       () => {
-        setFailed(false);
         setReady(true);
         wake();
       },
@@ -394,20 +390,13 @@ export function MiniQuang({ lang }: { lang: Lang }) {
           await renderer.compileAsync(scene, camera).catch(() => {});
           if (disposed) return;
           if (!motion.matches && scrollState.y < 40)
-            canvas.animate(
-              [
-                { opacity: 0, transform: 'translateY(-8%) scale(.76)' },
-                { opacity: 1, transform: 'none' },
-              ],
-              { duration: 520, easing: 'cubic-bezier(.18,.76,.25,1)' },
-            );
+            canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
           setReady(true);
           wake();
         })
         .catch((err) => {
           if (disposed) return;
           console.error(err);
-          setFailed(true);
           setReady(false);
         })
         .finally(async () => {
@@ -456,37 +445,16 @@ export function MiniQuang({ lang }: { lang: Lang }) {
           role="img"
           aria-label={'Mini Quang · ' + labels[lang][selected]}
         >
-          {!ready && !failed && (
-            <svg
-              className="quang-loader"
-              aria-hidden="true"
-              viewBox="0 0 48 48"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            >
-              <circle cx="24" cy="24" r="21" opacity=".2" />
-              <path d="M39 39l6 6" />
-              <path className="orbit" d="M3 24A21 21 0 0 1 24 3" />
-            </svg>
-          )}
-          {failed ? (
-            <img
-              className="absolute inset-0 h-full w-full object-contain"
-              src="/mini-quang.webp"
-              alt=""
-            />
-          ) : (
-            <img
-              className={
-                'absolute left-1/2 top-[32%] aspect-square w-1/3 -translate-x-1/2 -translate-y-1/2 rounded-full motion-safe:transition-opacity motion-safe:duration-300 ' +
-                (ready ? 'opacity-0' : '')
-              }
-              src={PROFILE.avatar}
-              alt=""
-            />
-          )}
+          <img
+            className={
+              'quang-poster motion-safe:transition-opacity motion-safe:duration-200 ' +
+              (ready ? 'opacity-0' : '')
+            }
+            src="/quang-poster.webp"
+            width={504}
+            height={560}
+            alt=""
+          />
         </div>
         <div className="hero-items flex min-h-11 justify-center gap-4 lg:hidden">{controls}</div>
       </div>

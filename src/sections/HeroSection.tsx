@@ -18,10 +18,18 @@ function HeroModel({ lang }: { lang: Lang }) {
     return () => clearTimeout(id);
   }, []);
   const poster = (
-    <div
-      className="mx-auto aspect-[9/10] max-w-[242px] lg:max-w-none w-full mb-11"
-      aria-hidden="true"
-    />
+    <div className="relative mx-auto mb-7 w-full max-w-[242px] lg:mb-0 lg:max-w-none">
+      <div className="relative aspect-[9/10] w-full">
+        <img
+          className="quang-poster"
+          src="/quang-poster.webp"
+          width={504}
+          height={560}
+          alt="Mini Quang"
+        />
+      </div>
+      <div className="min-h-11 lg:hidden" />
+    </div>
   );
   return load ? (
     <Suspense fallback={poster}>

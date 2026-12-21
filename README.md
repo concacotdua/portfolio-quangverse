@@ -37,14 +37,14 @@ The same set of vertices moves between six shapes. The foreground camera project
 2. **Sample a pose.** The [frame scheduler](src/hooks/frame.ts) advances Lenis before the scene and HUD. The [chapter timeline](src/components/three/journey.ts) maps scroll position to a clip and a normalized time. A paused [Three.js AnimationMixer action](src/components/three/quangMotion.ts) samples that exact pose on each update.
 3. **Move the object.** The [delivery controller](src/components/three/delivery.ts) reads a receiving bone in world space, adds a small arc and converts the result back to the prop parent’s local space. Reversing the scroll evaluates the same curve in reverse.
 4. **Frame the shot.** [Catmull–Rom splines, camera orbits and tapered ribbons](src/components/three/cinema.ts) guide the cast. [GLSL shaders](src/components/three/environmentShaders.ts) morph [procedural geometry](src/components/three/landscape.ts), shade the sky and illuminate a Canvas-generated skyline.
-5. **Keep the copy usable.** React and TypeScript render the Vietnamese and English content. Motion for React handles entrances. Custom SVG diagrams explain [business flows](src/components/bespoke/BusinessFlow.tsx), [skills](src/components/bespoke/SkillPlate.tsx) and the [Gióng gzip benchmark](src/components/bespoke/BenchmarkVisualizer.tsx). Reduced motion selects still poses and removes the animated background.
+5. **Keep the copy usable.** React and TypeScript render the Vietnamese and English content. CSS and IntersectionObserver handle entrances. The header remembers light, dark or system mode and applies it to both HTML and WebGL. Custom SVG diagrams explain [business flows](src/components/bespoke/BusinessFlow.tsx), [skills](src/components/bespoke/SkillPlate.tsx) and the [Gióng gzip benchmark](src/components/bespoke/BenchmarkVisualizer.tsx). Reduced motion selects still poses and removes the animated background.
 
 ## Performance
 
 | Metric | Before · 4097dea | Current build | Budget |
 |---|---:|---:|---:|
 | Four GLBs combined | 5.35 MB | 3.54 MB | 5 MiB |
-| Entry JS, gzip | ~175 KiB | ~131 KiB | 150 KiB |
+| Entry JS, gzip | ~175 KiB | ~92 KiB | 150 KiB |
 | Mini Quang GLB | 4.05 MB | 2.53 MB | 3.75 MiB |
 
 The [asset pipeline](scripts/assets.mjs) uses glTF Transform, Meshopt, Blender vertex AO and KTX2/Basis UASTC. Geometry and textures decode in workers. The scene warms shaders before revealing each rig, instances repeated parts and reduces pixel density under sustained load. The GIFs in this README stay outside the Vite build.

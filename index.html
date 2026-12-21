@@ -2,6 +2,19 @@
 <html lang="vi" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Resolve before CSS paints, including when storage is unavailable.
+      (() => {
+        const root = document.documentElement;
+        let mode = 'system';
+        try {
+          const saved = localStorage.getItem('mq-theme');
+          if (saved === 'dark' || saved === 'light') mode = saved;
+        } catch {}
+        root.dataset.preference = mode;
+        root.dataset.theme = mode === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : mode;
+      })();
+    </script>
     <link rel="icon" href="/github-avatar.webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Nguyễn Ngọc Quang — Frontend Engineer · Product & AI Systems</title>
@@ -11,8 +24,6 @@
     />
     <link rel="canonical" href="https://mini-quang.vercel.app/" />
     <link rel="preload" as="image" href="/quang-poster.webp" fetchpriority="high" />
-    <link rel="preload" as="font" href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" type="font/woff2" crossorigin />
-    <link rel="preload" as="font" href="/node_modules/@fontsource-variable/inter/files/inter-vietnamese-wght-normal.woff2" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mini-quang.vercel.app/" />
     <meta property="og:title" content="Nguyễn Ngọc Quang — Product &amp; AI Systems" />
@@ -20,7 +31,6 @@
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"Person","name":"Nguyễn Ngọc Quang","jobTitle":"Frontend Engineer","url":"https://mini-quang.vercel.app/","sameAs":["https://github.com/concacotdua"]}
     </script>
-    <noscript><style>#root main [style*="opacity:0"], #contact [style*="opacity:0"] {opacity:1!important;transform:none!important}</style></noscript>
   </head>
   <body class="bg-paper text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
     <div id="root"></div>

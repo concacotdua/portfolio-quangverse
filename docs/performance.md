@@ -48,7 +48,7 @@ For a reproducible starting point, recover the previous public assets into an em
 
 ## Rendering strategy
 
-- A shared application clock advances Lenis first. Scene updates, backdrop, HUD and pointer use the same frame. An earlier GSAP ticker and ScrollTrigger refresh path were removed. Motion for React still owns its UI transitions.
+- A shared application clock advances Lenis first. Scene updates, backdrop, HUD and pointer use the same frame. An earlier GSAP ticker and ScrollTrigger refresh path were removed. Native viewport observers trigger CSS transitions. The entry stylesheet ships in the prerendered HTML.
 - The hero loads after the first render, with a 300 ms idle deadline. The Basis runtime loads alongside the hero. Companions start loading within 1.1 viewport heights of their chapter. KTX2 and Meshopt use one or two workers per decoder. Parsing and scene assembly still run on the main thread.
 - Three.js prepares shaders with `compileAsync`. Map contours share a line buffer, pins and beacons use instancing, and both wake strands share a dynamic buffer. The foreground retains separate materials for fabric, metal and skin.
 - The foreground caps DPR at 1.45 on desktop and 1.25 on mobile. Background caps are 1.15 and 1.5. Sustained slow frames reduce both by 16% until scrolling settles. The background uses 3,840 desktop or 1,536 mobile vertices.

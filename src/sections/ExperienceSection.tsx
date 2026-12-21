@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { Reveal } from '../components/bespoke/Reveal';
 import { Briefcase } from 'lucide-react';
 import { BusinessFlow } from '../components/bespoke/BusinessFlow';
 import { PROFILE, type Lang } from '../data/profile';
@@ -31,21 +31,12 @@ export function ExperienceSection({ lang }: ExperienceSectionProps) {
                 : 'From physical GIS digitization at IGEO to multi-repo Frontend architecture, Technical SEO & automated QA at Vua Thợ.'}
             </p>
           </div>
-
         </div>
 
         {/* Timeline */}
         <div className="relative space-y-8 before:absolute before:top-4 before:bottom-4 before:left-[15px] before:hidden before:w-px before:bg-gradient-to-b before:from-emerald-400/50 before:via-cyan-400/20 before:to-transparent md:before:block">
           {[...PROFILE.experiences].reverse().map((exp, idx) => (
-            <motion.div
-              key={exp.id}
-              data-stop={exp.id}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.45, delay: idx * 0.08 }}
-              className="relative md:pl-12"
-            >
+            <Reveal key={exp.id} data-stop={exp.id} delay={idx * 80} className="relative md:pl-12">
               {/* Timeline Node */}
               <div className="absolute top-6 left-0 hidden h-8 w-8 items-center justify-center rounded-full border border-emerald-400/40 bg-paper/90 text-emerald-300 shadow-lg shadow-emerald-500/10 backdrop-blur-md md:flex">
                 <Briefcase className="h-3.5 w-3.5" />
@@ -99,7 +90,10 @@ export function ExperienceSection({ lang }: ExperienceSectionProps) {
                             key={i}
                             className="flex items-start gap-2.5 text-sm leading-relaxed text-zinc-300/90"
                           >
-                            <span aria-hidden="true" className="mt-[.75em] h-px w-2 shrink-0 bg-zinc-400" />
+                            <span
+                              aria-hidden="true"
+                              className="mt-[.75em] h-px w-2 shrink-0 bg-zinc-400"
+                            />
                             <span>{item[lang]}</span>
                           </li>
                         ))}
@@ -108,7 +102,7 @@ export function ExperienceSection({ lang }: ExperienceSectionProps) {
                   ))}
                 </div>
               </SpotlightCard>
-            </motion.div>
+            </Reveal>
           ))}
         </div>
       </div>

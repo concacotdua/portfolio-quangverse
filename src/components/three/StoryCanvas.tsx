@@ -17,7 +17,6 @@ export function createEnvironment(panel: HTMLElement, foreground: HTMLCanvasElem
   canvas.className = 'story-world';
   canvas.dataset.testid = 'story-3d-canvas';
   canvas.setAttribute('aria-hidden', 'true');
-  const scheme = matchMedia('(prefers-color-scheme: light)');
   const scene = new T.Scene(),
     camera = new T.Camera(),
     texture = skyline();
@@ -161,7 +160,7 @@ export function createEnvironment(panel: HTMLElement, foreground: HTMLCanvasElem
     if (!moving) uniforms.warp.value *= 0.65;
     uniforms.intro.value = smooth(now - first, 0, 1050);
     uniforms.clockTime.value = (now - first) * 0.001;
-    uniforms.lightMode.value = Number(scheme.matches);
+    uniforms.lightMode.value = Number(document.documentElement.dataset.theme === 'light');
     uniforms.cursor.value.set((mouseX - cx) / radius, (cy - mouseY) / radius);
     renderer.render(scene, camera);
   }

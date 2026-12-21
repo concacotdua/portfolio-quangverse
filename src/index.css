@@ -139,8 +139,7 @@ html { scroll-padding-top: var(--story-offset, 64px); }
 @keyframes sign-off { from { stroke-dashoffset: 1; } }
 
 /* System theme also reaches the fixed mascot portal outside the React root. */
-@media (prefers-color-scheme: light) {
-  :root {
+:root[data-theme="light"] {
     color-scheme: light;
     --color-paper: #f7f9f8;
     --wash: #dcf3ec;
@@ -169,10 +168,6 @@ html { scroll-padding-top: var(--story-offset, 64px); }
     --color-sky-400: #075d89;
     --color-violet-300: #6641a2;
     --document-ink: #98510a;
-  }
-
-
-
 }
 
 .story-world { pointer-events:none; width:100%; height:100%; display:block; }
@@ -184,11 +179,11 @@ html { scroll-padding-top: var(--story-offset, 64px); }
   mask-image:linear-gradient(90deg,transparent 10%,#0003 47%,black 67%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-enter { animation: hero-rise 520ms cubic-bezier(.22,1,.36,1) backwards; }
-  .hero-role { animation-delay: 150ms; }
-  .hero-actions { animation-delay: 350ms; }
-  .hero-stats { animation-delay: 450ms; }
-  .hero-cue { animation-delay: 650ms; }
+  .hero-enter { animation: hero-rise 360ms cubic-bezier(.22,1,.36,1) backwards; }
+  .hero-role { animation-delay: 50ms; }
+  .hero-actions { animation-delay: 100ms; }
+  .hero-stats { animation-delay: 150ms; }
+  .hero-cue { animation-delay: 200ms; }
   .hero-name { animation: name-entrance 520ms cubic-bezier(.22,1,.36,1); }
 }
 @keyframes name-entrance {
@@ -196,6 +191,13 @@ html { scroll-padding-top: var(--story-offset, 64px); }
   to { opacity: 1; transform: none; }
 }
 @keyframes hero-rise {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: .6; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
+}
+
+:root[data-theme="light"] .theme-trigger svg:last-child,
+:root:not([data-theme="light"]) .theme-trigger svg:first-child { display:none; }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-reveal[data-visible="false"]:not(:focus-within) { opacity:0; transform: translateY(24px); }
+  .chapter-reveal[data-visible="true"] { transition-property: opacity, transform; transition-duration: 450ms; transition-timing-function: ease-out; }
 }

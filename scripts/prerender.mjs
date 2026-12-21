@@ -26,7 +26,13 @@ try {
     },
   });
   const markup = await new Response(prelude).text();
-  const html = await readFile('dist/index.html', 'utf8');
+  const page = await readFile('dist/index.html', 'utf8');
+  // Single-page portfolio. Ship the entry styles with the HTML so the hero
+  // paints without an additional round trip. Lazy section styles stay split.
+  const link = page.match(/<link rel="stylesheet"[^>]+href="(\/assets\/index-[^"]+\.css)"[^>]*>/);
+  assert(link, 'Missing Vite entry stylesheet');
+  const css = await readFile('dist' + link[1], 'utf8');
+  const html = page.replace(link[0], () => '<style>' + css + '</style>');
   assert(html.includes('<div id="root"></div>'));
   assert.equal(markup.match(/<h1\b/g)?.length, 1);
   for (const section of ['top', 'experience', 'projects', 'skills', 'contact'])

@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { Reveal } from '../components/bespoke/Reveal';
 import { ArrowUpRight, Cpu, GitPullRequest } from 'lucide-react';
 import { PROFILE, type Lang } from '../data/profile';
 import { SpotlightCard } from '../components/bespoke/SpotlightCard';
@@ -34,18 +34,11 @@ export function ProjectsSection({ lang }: ProjectsSectionProps) {
                 : 'Benchmarked open-source systems work and self-directed full-stack & AI engineering.'}
             </p>
           </div>
-
         </div>
 
         {/* Featured Gióng PR #500 Card with Interactive Benchmark Visualizer */}
         {giongProject && (
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.5 }}
-            className="mb-6"
-          >
+          <Reveal className="mb-6">
             <SpotlightCard
               spotlightColor="rgba(16, 185, 129, 0.16)"
               className="rounded-2xl border border-emerald-400/20 bg-zinc-950/65 p-4 backdrop-blur-xl sm:p-8"
@@ -73,10 +66,7 @@ export function ProjectsSection({ lang }: ProjectsSectionProps) {
 
                   <ul className="mt-4 space-y-2">
                     {giongProject.highlights.map((h, i) => (
-                      <li
-                        key={i}
-                        className="flex items-start gap-2 text-sm text-zinc-300/90"
-                      >
+                      <li key={i} className="flex items-start gap-2 text-sm text-zinc-300/90">
                         <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
                         <span>{h[lang]}</span>
                       </li>
@@ -110,20 +100,13 @@ export function ProjectsSection({ lang }: ProjectsSectionProps) {
                 </div>
               </div>
             </SpotlightCard>
-          </motion.div>
+          </Reveal>
         )}
 
         {/* Bento Grid for Remaining Projects */}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
           {otherProjects.map((project, idx) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.45, delay: idx * 0.08 }}
-              className="flex"
-            >
+            <Reveal key={project.id} delay={idx * 80} className="flex">
               <SpotlightCard className="flex w-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-zinc-950/60 p-6 backdrop-blur-xl">
                 <div>
                   <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[11px] text-cyan-300">
@@ -175,7 +158,7 @@ export function ProjectsSection({ lang }: ProjectsSectionProps) {
                   </a>
                 </div>
               </SpotlightCard>
-            </motion.div>
+            </Reveal>
           ))}
         </div>
       </div>

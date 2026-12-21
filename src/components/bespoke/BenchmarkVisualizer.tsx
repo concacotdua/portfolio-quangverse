@@ -1,5 +1,5 @@
-import { useInView } from 'motion/react';
-import { useId, useRef, useState } from 'react';
+import { useReveal } from '../../hooks/useReveal';
+import { useId, useState } from 'react';
 import type { Lang } from '../../data/profile';
 import './benchmark.css';
 
@@ -54,8 +54,7 @@ export function BenchmarkVisualizer({ lang }: { lang: Lang }) {
   const [mode, setMode] = useState(0);
   const [sample, setSample] = useState(0);
   const [replay, setReplay] = useState(0);
-  const root = useRef<HTMLElement>(null);
-  const visible = useInView(root, { once: true, amount: 0.3 });
+  const root = useReveal<HTMLElement>(0.3);
   const test = tests[mode];
   const { before, after } = test.samples[sample];
   const fmt = new Intl.NumberFormat(vi ? 'vi-VN' : 'en-US', { maximumFractionDigits: 1 });
@@ -66,7 +65,7 @@ export function BenchmarkVisualizer({ lang }: { lang: Lang }) {
   const change = ((after - before) / before) * 100;
 
   return (
-    <section ref={root} className="gzip" data-visible={visible} aria-labelledby={label}>
+    <section ref={root} className="gzip" aria-labelledby={label}>
       <header>
         <CompressionMark />
         <h4 id={label}>Fast Gzip</h4>

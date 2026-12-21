@@ -16,8 +16,8 @@ export default defineConfig({
           if (id.includes('/three/') || id.includes('/@react-three/')) {
             return 'three-vendor';
           }
-          if (id.includes('/motion/') || id.includes('/framer-motion/') || id.includes('/lenis/')) {
-            return 'motion-vendor';
+          if (id.includes('/lenis/')) {
+            return 'lenis';
           }
           if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/scheduler/')) {
             return 'react-vendor';

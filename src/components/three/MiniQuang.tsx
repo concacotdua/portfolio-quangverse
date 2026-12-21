@@ -43,7 +43,19 @@ export function MiniQuang({ lang }: { lang: Lang }) {
   const [skill, setSkill] = useState(0);
   const invalidate = useRef(() => {});
 
+  // Give hydration its own task before allocating the foreground WebGL context.
   useEffect(() => {
+    let releaseStage: (() => void) | undefined;
+    const start = window.setTimeout(() => {
+      releaseStage = mountStage();
+    }, 0);
+    return () => {
+      window.clearTimeout(start);
+      releaseStage?.();
+    };
+  }, []);
+
+  function mountStage() {
     const el = host.current!,
       panel = stage.current!;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -86,7 +98,6 @@ export function MiniQuang({ lang }: { lang: Lang }) {
         environment = undefined;
       } else environment ??= createEnvironment(panel, canvas);
     };
-    configureWorld();
     scene.add(new T.HemisphereLight(0xfff4ea, 0xabadcd, 1.23));
     for (const [color, intensity, x, y, z] of [
       [0xffe0bc, 2.45, -4, 5, 4],
@@ -191,6 +202,12 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       { signal, passive: true },
     );
     measure();
+    // Create the second WebGL context on the next frame, while the GLB downloads.
+    const prepareBackground = requestFrame(() => {
+      configureWorld();
+      environment?.resize(wide, wide ? innerHeight : Math.max(height, dock), quality);
+      dirty = true;
+    });
     invalidate.current = () => {
       dirty = true;
     };
@@ -376,13 +393,15 @@ export function MiniQuang({ lang }: { lang: Lang }) {
         );
       }
     }
-    // Defer past StrictMode's trial mount. Decode in parallel with the first fetch.
-    queueMicrotask(() => {
+    // Allow a paint between renderer setup and the Basis/GLB work.
+    const startDecode = window.setTimeout(() => {
       if (disposed) return;
       // Only the hero has textures. Start transcoder and geometry fetch together.
       const ready = basis.init();
       Promise.all([loadModel('/mini-quang.glb'), ready])
         .then(async ([asset]) => {
+          // Let input and paint run between glTF parsing and shader preparation.
+          await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
           if (disposed) return release(asset.scene);
           scene.add(asset.scene);
           actor.current = createQuangMotion(asset.scene, asset.animations);
@@ -406,6 +425,8 @@ export function MiniQuang({ lang }: { lang: Lang }) {
     });
     return () => {
       disposed = true;
+      window.clearTimeout(startDecode);
+      cancelFrame(prepareBackground);
 
       cancelFrame(raf);
       abort.abort();
@@ -418,7 +439,7 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       renderer.forceContextLoss();
       canvas.remove();
     };
-  }, []);
+  }
   const controls =
     ready &&
     labels[lang].map((label, i) => (

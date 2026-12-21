@@ -1,5 +1,4 @@
 import { Suspense, lazy, useEffect, useState, useTransition } from 'react';
-import { MotionConfig } from 'motion/react';
 import type { Lang } from './data/profile';
 import { useScrollStory } from './hooks/useScrollStory';
 import { ScrollProgressHUD } from './components/bespoke/ScrollProgressHUD';
@@ -33,6 +32,7 @@ export default function App() {
 
   // Defer CustomCursor until after initial hero paint for fast LCP
   useEffect(() => {
+    if (!matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
@@ -53,53 +53,51 @@ export default function App() {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-paper text-zinc-100">
-        <div
-          id="story-background"
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0"
-        />
+    <div className="relative min-h-screen bg-paper text-zinc-100">
+      <div
+        id="story-background"
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+      />
 
-        {/* Subtle radial vignette to keep editorial copy crisp over 3D */}
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] story-shade" />
+      {/* Subtle radial vignette to keep editorial copy crisp over 3D */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] story-shade" />
 
-        {/* Deferred Desktop Custom Magnetic Cursor */}
-        {mountEnhancements && (
-          <Suspense fallback={null}>
-            <CustomCursor />
+      {/* Deferred Desktop Custom Magnetic Cursor */}
+      {mountEnhancements && (
+        <Suspense fallback={null}>
+          <CustomCursor />
+        </Suspense>
+      )}
+
+      {/* Fixed Telemetry Chapter HUD */}
+      <ScrollProgressHUD lang={lang} activeChapter={activeChapter} onSelectChapter={scrollTo} />
+
+      <Navbar
+        lang={lang}
+        onLangChange={handleLangChange}
+        activeChapter={activeChapter}
+        onNavigate={scrollTo}
+      />
+
+      <main className="relative z-10">
+        <HeroSection lang={lang} onExplore={() => scrollTo('experience')} />
+        <div className="journey-copy">
+          <ExperienceSection lang={lang} />
+          <Suspense fallback={<div id="projects" className="min-h-[600px]" />}>
+            <ProjectsSection lang={lang} />
           </Suspense>
-        )}
-
-        {/* Fixed Telemetry Chapter HUD */}
-        <ScrollProgressHUD lang={lang} activeChapter={activeChapter} onSelectChapter={scrollTo} />
-
-        <Navbar
-          lang={lang}
-          onLangChange={handleLangChange}
-          activeChapter={activeChapter}
-          onNavigate={scrollTo}
-        />
-
-        <main className="relative z-10">
-          <HeroSection lang={lang} onExplore={() => scrollTo('experience')} />
-          <div className="journey-copy">
-            <ExperienceSection lang={lang} />
-            <Suspense fallback={<div id="projects" className="min-h-[600px]" />}>
-              <ProjectsSection lang={lang} />
-            </Suspense>
-            <Suspense fallback={<div id="skills" className="min-h-[520px]" />}>
-              <SkillsSection lang={lang} />
-            </Suspense>
-          </div>
-        </main>
-
-        <div className="journey-copy relative z-10">
-          <Suspense fallback={<div id="contact" className="min-h-[360px]" />}>
-            <FooterSection lang={lang} />
+          <Suspense fallback={<div id="skills" className="min-h-[520px]" />}>
+            <SkillsSection lang={lang} />
           </Suspense>
         </div>
+      </main>
+
+      <div className="journey-copy relative z-10">
+        <Suspense fallback={<div id="contact" className="min-h-[360px]" />}>
+          <FooterSection lang={lang} />
+        </Suspense>
       </div>
-    </MotionConfig>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { ThemePicker } from '../components/bespoke/ThemePicker';
 import { Github, Globe } from 'lucide-react';
 import { PROFILE, type Lang } from '../data/profile';
 
@@ -26,7 +26,11 @@ export function Navbar({ lang, onLangChange, activeChapter, onNavigate }: Navbar
             e.preventDefault();
             onNavigate(0);
           }}
-          aria-label={lang === 'vi' ? `${PROFILE.shortName} · Về đầu trang` : `${PROFILE.shortName} · Back to top`}
+          aria-label={
+            lang === 'vi'
+              ? `${PROFILE.shortName} · Về đầu trang`
+              : `${PROFILE.shortName} · Back to top`
+          }
           className="group flex min-h-11 shrink-0 items-center gap-2.5 rounded-full text-sm font-semibold tracking-tight text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
         >
           <img
@@ -36,7 +40,7 @@ export function Navbar({ lang, onLangChange, activeChapter, onNavigate }: Navbar
             height={36}
             className="size-9 rounded-full object-cover ring-1 ring-white/15 transition-shadow duration-150 group-hover:ring-emerald-300/70"
           />
-          <span className="whitespace-nowrap font-display tracking-tight sm:text-base">
+          <span className="hidden min-[360px]:inline whitespace-nowrap font-display tracking-tight sm:text-base">
             {PROFILE.shortName}
           </span>
         </a>
@@ -59,7 +63,7 @@ export function Navbar({ lang, onLangChange, activeChapter, onNavigate }: Navbar
                 }`}
               >
                 <span
-                  className={`font-mono text-[11px] ${
+                  className={`hidden min-[920px]:inline font-mono text-[11px] ${
                     isActive
                       ? 'text-emerald-300'
                       : 'text-emerald-400/70 group-hover:text-emerald-300'
@@ -73,37 +77,38 @@ export function Navbar({ lang, onLangChange, activeChapter, onNavigate }: Navbar
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <ThemePicker lang={lang} />
           {/* VI / EN Toggle */}
           <div
             className="relative flex items-center rounded-full border border-white/10 bg-white/[0.03] p-0.5"
             role="group"
             aria-label="Language switcher"
           >
-            <Globe className="ml-2 mr-1 hidden h-3.5 w-3.5 min-[360px]:block text-zinc-500" />
-            {(['vi', 'en'] as const).map((code) => {
-              const active = lang === code;
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => onLangChange(code)}
-                  aria-pressed={active}
-                  className={`relative z-10 cursor-pointer rounded-full px-2.5 py-1 font-mono text-xs font-medium uppercase transition-colors ${
-                    active ? 'text-zinc-950' : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="lang-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-emerald-400"
-                    />
-                  )}
-                  {code}
-                </button>
-              );
-            })}
+            <Globe className="ml-2 mr-1 hidden h-3.5 w-3.5 min-[410px]:block md:max-[920px]:hidden text-zinc-500" />
+            <span className="relative flex">
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-0 left-0 w-1/2 rounded-full bg-emerald-400 motion-safe:transition-transform motion-safe:duration-200"
+                style={{ transform: lang === 'en' ? 'translateX(100%)' : 'none' }}
+              />
+              {(['vi', 'en'] as const).map((code) => {
+                const active = lang === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => onLangChange(code)}
+                    aria-pressed={active}
+                    className={`relative z-10 cursor-pointer rounded-full px-2.5 py-1 font-mono text-xs font-medium uppercase transition-colors ${
+                      active ? 'text-zinc-950' : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    {code}
+                  </button>
+                );
+              })}
+            </span>
           </div>
 
           <a
@@ -111,7 +116,7 @@ export function Navbar({ lang, onLangChange, activeChapter, onNavigate }: Navbar
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub Profile"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-300 transition-colors hover:border-emerald-400/40 hover:bg-emerald-500/10 hover:text-emerald-300"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-300 transition-colors hover:border-emerald-400/40 hover:bg-emerald-500/10 hover:text-emerald-300"
           >
             <Github className="h-4 w-4" />
           </a>

@@ -1,0 +1,53 @@
+// Match Vite's production JSX runtime when loading external React modules.
+process.env.NODE_ENV = 'production';
+const { createElement, StrictMode } = await import('react');
+const { prerender } = await import('react-dom/static');
+import { build } from 'vite';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+import assert from 'node:assert/strict';
+
+// Render the same components used by the client. Keep this transient bundle out of dist.
+const dir = await mkdtemp(resolve('node_modules/.portfolio-ssr-'));
+try {
+  const result = await build({
+    configFile: false,
+    logLevel: 'error',
+    publicDir: false,
+    esbuild: { jsx: 'automatic' },
+    build: { ssr: 'src/App.tsx', outDir: dir, minify: false },
+  });
+  const entry = result.output.find((c) => c.isEntry);
+  const { default: App } = await import(pathToFileURL(resolve(dir, entry.fileName)));
+  const { prelude } = await prerender(createElement(StrictMode, null, createElement(App)), {
+    onError(error) {
+      throw error;
+    },
+  });
+  const markup = await new Response(prelude).text();
+  const html = await readFile('dist/index.html', 'utf8');
+  assert(html.includes('<div id="root"></div>'));
+  assert.equal(markup.match(/<h1\b/g)?.length, 1);
+  for (const section of ['top', 'experience', 'projects', 'skills', 'contact'])
+    assert(markup.includes('id="' + section + '"'));
+  await writeFile(
+    'dist/index.html',
+    html.replace('<div id="root"></div>', () => '<div id="root">' + markup + '</div>'),
+  );
+} finally {
+  await rm(dir, { recursive: true, force: true });
+}
+
+// Keep the OFL notices with the subset fonts distributed by Vite.
+const fonts = [
+  '@fontsource-variable/inter',
+  '@fontsource-variable/bricolage-grotesque',
+  '@fontsource/ibm-plex-mono',
+];
+const notices = await Promise.all(
+  fonts.map(
+    async (font) => font + '\n' + (await readFile('node_modules/' + font + '/LICENSE', 'utf8')),
+  ),
+);
+await writeFile('dist/font-licenses.txt', notices.join('\n\n'));

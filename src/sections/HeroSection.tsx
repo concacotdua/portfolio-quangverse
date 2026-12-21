@@ -1,9 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
-import { motion } from 'motion/react';
 import { ArrowDown, ArrowUpRight, Mail, MapPin, Terminal } from 'lucide-react';
 import { PROFILE, type Lang } from '../data/profile';
 import { MagneticButton } from '../components/bespoke/MagneticButton';
-import { TextReveal } from '../components/bespoke/TextReveal';
 
 const MiniQuang = lazy(() =>
   import('../components/three/MiniQuang').then((m) => ({ default: m.MiniQuang })),
@@ -50,12 +48,7 @@ export function HeroSection({ lang, onExplore }: HeroSectionProps) {
           <div className="grid items-center lg:gap-10 lg:grid-cols-[1fr_38%]">
             <div className="contents lg:block lg:max-w-3xl">
               {/* Act 01 + Availability Pill */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45 }}
-                className="mb-6 justify-self-start inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1.5 backdrop-blur-md"
-              >
+              <div className="hero-enter hero-badge mb-6 justify-self-start inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1.5 backdrop-blur-md">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full motion-safe:animate-ping motion-safe:[animation-iteration-count:2] rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -63,22 +56,16 @@ export function HeroSection({ lang, onExplore }: HeroSectionProps) {
                 <span className="font-mono text-xs text-emerald-200">
                   01 / {lang === 'vi' ? 'KHỞI NGUỒN' : 'ORIGIN'} · {PROFILE.availability[lang]}
                 </span>
-              </motion.div>
+              </div>
 
               {/* Name & Role */}
               <div className="mb-3">
-                <TextReveal
-                  text={PROFILE.name}
-                  className="font-display text-4xl font-bold tracking-tight text-white sm:text-6xl lg:text-6xl"
-                />
+                <h1 className="hero-name font-display text-4xl font-bold tracking-tight text-white sm:text-6xl">
+                  {PROFILE.name}
+                </h1>
               </div>
 
-              <motion.p
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.15 }}
-                className="mb-2 lg:mb-6 flex flex-wrap items-center gap-2 font-mono text-sm font-medium text-emerald-300 sm:text-base"
-              >
+              <p className="hero-enter hero-role mb-2 lg:mb-6 flex flex-wrap items-center gap-2 font-mono text-sm font-medium text-emerald-300 sm:text-base">
                 <Terminal className="h-4 w-4 text-cyan-400" />
                 <span>{PROFILE.role[lang]}</span>
                 <span className="text-zinc-600">·</span>
@@ -86,25 +73,15 @@ export function HeroSection({ lang, onExplore }: HeroSectionProps) {
                   <MapPin className="h-3.5 w-3.5 text-zinc-500" />
                   {PROFILE.location[lang]}
                 </span>
-              </motion.p>
+              </p>
 
               {/* Bio */}
-              <motion.p
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.25 }}
-                className="mb-8 max-w-2xl text-base leading-relaxed text-zinc-200/90 sm:text-lg"
-              >
+              <p className="mb-8 max-w-2xl text-base leading-relaxed text-zinc-200/90 sm:text-lg">
                 {PROFILE.bio[lang]}
-              </motion.p>
+              </p>
 
               {/* CTAs */}
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.35 }}
-                className="flex flex-wrap items-center gap-3.5"
-              >
+              <div className="hero-enter hero-actions flex flex-wrap items-center gap-3.5">
                 <MagneticButton
                   href="#projects"
                   className="inline-flex items-center gap-2 rounded-full bg-emerald-400 px-6 py-3 text-sm font-semibold text-zinc-950 shadow-lg shadow-emerald-500/20 transition-colors hover:bg-emerald-300"
@@ -121,7 +98,7 @@ export function HeroSection({ lang, onExplore }: HeroSectionProps) {
                   <Mail className="h-4 w-4 text-emerald-300" />
                   <span>{PROFILE.cta.contactMe[lang]}</span>
                 </MagneticButton>
-              </motion.div>
+              </div>
             </div>
 
             <div className="row-start-4 lg:row-auto">
@@ -131,12 +108,7 @@ export function HeroSection({ lang, onExplore }: HeroSectionProps) {
         </div>
 
         {/* Key Engineering Metrics Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.45 }}
-          className="mt-12 grid grid-cols-2 gap-3 sm:mt-14 lg:w-[58%] lg:gap-4"
-        >
+        <div className="hero-enter hero-stats mt-12 grid grid-cols-2 gap-3 sm:mt-14 lg:w-[58%] lg:gap-4">
           {PROFILE.stats.map((stat) => (
             <div
               key={stat.value}
@@ -155,15 +127,10 @@ export function HeroSection({ lang, onExplore }: HeroSectionProps) {
               )}
             </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Scroll Cue */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.65 }}
-          className="mt-10 flex justify-center lg:w-[58%] sm:mt-12"
-        >
+        <div className="hero-enter hero-cue mt-10 flex justify-center lg:w-[58%] sm:mt-12">
           <button
             type="button"
             onClick={onExplore}
@@ -175,7 +142,7 @@ export function HeroSection({ lang, onExplore }: HeroSectionProps) {
             </span>
             <ArrowDown className="h-3.5 w-3.5 motion-safe:animate-bounce motion-safe:[animation-iteration-count:2] text-emerald-400" />
           </button>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

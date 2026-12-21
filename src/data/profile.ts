@@ -62,7 +62,7 @@ export const PROFILE = {
   phone: '+84 359 378 988',
   github: 'https://github.com/concacotdua',
   githubHandle: 'github.com/concacotdua',
-  avatar: '/github-avatar.png',
+  avatar: '/github-avatar.webp',
   availability: {
     vi: 'Sẵn sàng cho cơ hội Frontend / Product & AI Systems',
     en: 'Open to Frontend / Product & AI Systems roles',

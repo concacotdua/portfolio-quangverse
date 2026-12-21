@@ -64,7 +64,7 @@ export function scrollToChapter(indexOrId: number | string): void {
 
 export function useScrollStory() {
   const [reduced, setReduced] = useState(
-    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const [activeChapter, setActiveChapter] = useState(0);
 

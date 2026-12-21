@@ -37,4 +37,4 @@ function visibility() {
     frame = 0;
   } else schedule();
 }
-document.addEventListener('visibilitychange', visibility);
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', visibility);

@@ -63,12 +63,15 @@ export function FooterSection({ lang }: FooterSectionProps) {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-2 text-xs text-zinc-500 sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-2 text-xs text-zinc-400 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} {PROFILE.name}. Built with React 19, Three.js, Lenis & GSAP.
+            © {new Date().getFullYear()} {PROFILE.name}.{' '}
+            {lang === 'vi' ? 'Xây dựng với' : 'Built with'} React 19, Three.js & Lenis.
           </p>
           <p className="font-mono text-[11px]">
-            {lang === 'vi' ? 'Thiết kế theo tinh thần Swiss Grid & Web GIS' : 'Swiss Grid & Web GIS Craft'}
+            {lang === 'vi'
+              ? 'Thiết kế theo tinh thần Swiss Grid & Web GIS'
+              : 'Swiss Grid & Web GIS Craft'}
           </p>
         </div>
       </div>

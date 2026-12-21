@@ -74,6 +74,19 @@ export function FooterSection({ lang }: FooterSectionProps) {
               : 'Swiss Grid & Web GIS Craft'}
           </p>
         </div>
+        <nav aria-label={lang === 'vi' ? 'Thông tin pháp lý' : 'Legal'}
+          className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-zinc-400 sm:justify-start">
+          {[
+            [lang === 'vi' ? '/privacy.html' : '/privacy.html#en', 'Quyền riêng tư', 'Privacy policy'],
+            ['/assets-license.txt', 'Linh vật & GLB', 'Mascots & GLBs'],
+            ['/source-license.txt', 'Mã nguồn MIT', 'MIT source license'],
+            ['/third-party-notices.txt', 'Giấy phép bên thứ ba', 'Third-party notices'],
+          ].map(([href, vi, en]) => (
+            <a key={href} href={href} className="py-3 underline-offset-4 hover:underline focus-visible:underline">
+              {lang === 'vi' ? vi : en}
+            </a>
+          ))}
+        </nav>
       </div>
     </footer>
   );

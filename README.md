@@ -11,7 +11,7 @@ I built this bilingual portfolio around three objects from my work. The map repr
 ## Meet the cast
 
 **Four skinned characters · 72 bones · 28 Blender Actions**
-Select a name to download its GLB. Each clip below was captured from the running WebGL scene.
+**[Personal, non-commercial reference only](ASSET-LICENSE.txt).** Select a name to download its GLB. Each clip below was captured from the running WebGL scene.
 
 | [Mini Quang](public/mini-quang.glb) | [Kingfisher](public/kingfisher.glb) | [Otter](public/otter.glb) | [Cuttlefish](public/cuttlefish.glb) |
 |:---:|:---:|:---:|:---:|
@@ -69,3 +69,11 @@ npm run dev
 | `npm run gallery` | Capture ten GIFs from a running preview on port 5297. Requires FFmpeg. |
 
 For browser tasks install Chromium with `npx playwright-core install chromium` or set `CHROME` to a local executable. Set `URL` to test an existing preview. For Blender export requirements and rebuilding instructions, see the [asset specification](docs/performance.md#blender-export-specification).
+
+## Licensing and privacy
+
+Original source code is available under [MIT](LICENSE). Portfolio copy, identity, images and other media are excluded. [Mascots and GLBs](ASSET-LICENSE.txt) may be downloaded for personal study only. Commercial use and redistribution are not licensed. Replace the assets and personal content before publishing your own version.
+
+[Privacy policy](https://mini-quang.vercel.app/privacy.html) · [Third-party notices](https://mini-quang.vercel.app/third-party-notices.txt)
+
+The production build collects licenses from bundled dependencies and adds notices for fonts, icons and embedded decoders. Keep these notices with redistributed components.

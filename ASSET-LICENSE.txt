@@ -1,0 +1,33 @@
+Mini Quang | Mascots and GLB files
+Copyright (c) 2026 Nguyễn Ngọc Quang
+
+You may download, keep a local copy of, inspect and privately experiment
+with these mascots and GLB files for personal, non-commercial study and
+reference. This includes the models, rigs, textures and animation clips
+distributed with Mini Quang, Kingfisher, Otter and Cuttlefish.
+
+Commercial use is prohibited, including resale, paid client work,
+advertising and incorporation into commercial products or services.
+No permission is granted to republish, redistribute or sublicense these
+assets or their derivatives. Share a link to the original instead.
+For other uses, request written permission at nnquang1406@gmail.com.
+
+These terms apply only to rights held by the author. They do not limit
+statutory exceptions, applicable platform rights or third-party licenses.
+The MIT license for source code does not cover these assets.
+
+Linh vật và tệp GLB
+
+Bạn được tải xuống, lưu bản sao, xem cấu trúc và thử nghiệm riêng trên
+máy để học tập và tham khảo cá nhân, phi thương mại. Quy định này bao gồm
+mô hình, bộ xương, chất liệu và chuyển động đi kèm bốn linh vật.
+
+Không được thương mại hóa, kể cả bán lại, làm dự án cho khách hàng có
+trả phí, quảng cáo hay tích hợp vào sản phẩm hoặc dịch vụ thương mại.
+Không cấp quyền đăng lại, phân phối hoặc cấp phép lại tài sản hay bản
+phái sinh. Vui lòng chia sẻ đường dẫn gốc. Với nhu cầu khác, hãy xin
+phép bằng văn bản qua nnquang1406@gmail.com.
+
+Các điều khoản này chỉ áp dụng trong phạm vi quyền của tác giả và không
+hạn chế ngoại lệ theo luật, quyền theo điều khoản nền tảng hoặc giấy phép
+của bên thứ ba. Giấy phép MIT của mã nguồn không áp dụng cho các tài sản này.

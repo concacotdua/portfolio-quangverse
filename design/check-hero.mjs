@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { AnimationMixer, LoopOnce } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { MeshoptDecoder } from 'meshoptimizer/decoder';
 const data = await readFile('public/mini-quang.glb');
 const {scene, animations} = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   // Node checks bone poses only. Texture decoding is checked in the browser.
-  .register(() => ({name:'poseTest',loadTexture:()=>Promise.resolve(null)}))
+  .register(() => ({name:'KHR_texture_basisu',loadTexture:()=>Promise.resolve(null)}))
   .parseAsync(Uint8Array.from(data).buffer, '');
 const mixer = new AnimationMixer(scene);
 const bones = [], surfaces = new Set();

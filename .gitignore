@@ -11,3 +11,4 @@ design/*
 !design/check-*.mjs
 !design/check-journey.ts
 !design/journey-preview.jpg
+/public/basis/

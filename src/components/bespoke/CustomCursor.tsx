@@ -1,3 +1,4 @@
+import { requestFrame, cancelFrame } from '../../hooks/frame';
 import React, { useEffect, useRef, useState } from 'react';
 
 export interface CustomCursorProps {
@@ -33,7 +34,7 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ className = '' }) =>
 
     const startLoop = () => {
       if (!rafId && !isHidden) {
-        rafId = window.requestAnimationFrame(render);
+        rafId = requestFrame(render);
       }
     };
 
@@ -59,14 +60,14 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ className = '' }) =>
       if (dotRef.current) dotRef.current.style.opacity = '0';
       if (ringRef.current) ringRef.current.style.opacity = '0';
       if (rafId) {
-        window.cancelAnimationFrame(rafId);
+        cancelFrame(rafId);
         rafId = 0;
       }
     };
     const onVisibility = () => {
       isHidden = document.visibilityState === 'hidden';
       if (isHidden && rafId) {
-        window.cancelAnimationFrame(rafId);
+        cancelFrame(rafId);
         rafId = 0;
       }
     };
@@ -101,11 +102,11 @@ export const CustomCursor: React.FC<CustomCursorProps> = ({ className = '' }) =>
           : 'transparent';
       }
 
-      rafId = window.requestAnimationFrame(render);
+      rafId = Math.hypot(ring.x - pos.x, ring.y - pos.y) > 0.1 ? requestFrame(render) : 0;
     };
 
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+      if (rafId) cancelFrame(rafId);
       abortController.abort();
     };
   }, []);

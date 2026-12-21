@@ -6,3 +6,5 @@ public/avatar.jpg
 *.tsbuildinfo
 *.md
 .env*
+
+docs/gallery

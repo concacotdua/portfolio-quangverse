@@ -1,3 +1,4 @@
+import { requestFrame, cancelFrame } from '../../hooks/frame';
 import React, { useEffect, useRef } from 'react';
 import { scrollState as sharedScrollState } from '../../hooks/useScrollStory';
 
@@ -67,17 +68,17 @@ export const KineticMarquee: React.FC<KineticMarqueeProps> = ({
         track.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0) skewX(${skew.toFixed(2)}deg)`;
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      rafId = requestFrame(tick);
     };
 
     const syncLoop = () => {
       if (inView && !isHidden) {
         if (!rafId) {
           lastTime = performance.now();
-          rafId = window.requestAnimationFrame(tick);
+          rafId = requestFrame(tick);
         }
       } else if (rafId) {
-        window.cancelAnimationFrame(rafId);
+        cancelFrame(rafId);
         rafId = 0;
       }
     };
@@ -87,7 +88,7 @@ export const KineticMarquee: React.FC<KineticMarqueeProps> = ({
         inView = Boolean(entries[0]?.isIntersecting);
         syncLoop();
       },
-      { rootMargin: '80px 0px' }
+      { rootMargin: '80px 0px' },
     );
     intersectionObserver.observe(container);
 
@@ -97,11 +98,11 @@ export const KineticMarquee: React.FC<KineticMarqueeProps> = ({
         isHidden = document.visibilityState === 'hidden';
         syncLoop();
       },
-      { signal: abortController.signal }
+      { signal: abortController.signal },
     );
 
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+      if (rafId) cancelFrame(rafId);
       abortController.abort();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
@@ -121,10 +122,7 @@ export const KineticMarquee: React.FC<KineticMarqueeProps> = ({
       }}
       className={`relative w-full overflow-hidden py-3 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] ${className}`}
     >
-      <div
-        ref={trackRef}
-        className="flex w-max items-center gap-3 will-change-transform"
-      >
+      <div ref={trackRef} className="flex w-max items-center gap-3 will-change-transform">
         {repeated.map((label, idx) => (
           <span
             key={`${label}-${idx}`}

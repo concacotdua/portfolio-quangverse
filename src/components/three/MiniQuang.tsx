@@ -1,8 +1,10 @@
+import { requestFrame, cancelFrame } from '../../hooks/frame';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as T from 'three';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'meshoptimizer/decoder';
+import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { scrollState, scrollToChapter } from '../../hooks/useScrollStory';
 import { PROFILE, type Lang } from '../../data/profile';
 import { createQuangMotion, items } from './quangMotion';
@@ -17,15 +19,15 @@ const labels = {
 };
 const names = ['IGEO', 'Vua Thợ', 'Rust & AI'];
 const technologies = ['React · SEO', 'Rust · SQL', 'Docker · AI'];
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
+let pendingDecodes = 0;
 function release(model: T.Object3D) {
   model.traverse((obj) => {
     if (obj instanceof T.Mesh || obj instanceof T.Line) {
       if (obj instanceof T.SkinnedMesh) obj.skeleton.dispose();
+      if (obj instanceof T.InstancedMesh) obj.dispose();
       obj.geometry.dispose();
-      obj.material.map?.dispose();
-      obj.material.normalMap?.dispose();
+      for (const tex of Object.values(obj.material)) if (tex instanceof T.Texture) tex.dispose();
       obj.material.dispose();
     }
   });
@@ -56,6 +58,24 @@ export function MiniQuang({ lang }: { lang: Lang }) {
     } catch {
       setFailed(true);
       return;
+    }
+    const workers = navigator.hardwareConcurrency >= 8 ? 2 : 1;
+    const basis = new KTX2Loader()
+      .setTranscoderPath('/basis/')
+      .setWorkerLimit(workers)
+      .detectSupport(renderer);
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(basis);
+    // Meshopt's worker pool is shared by GLTFLoader instances. Release only after
+    // pending decodes have drained, even on navigation during a fetch.
+    async function loadModel(file: string) {
+      if (pendingDecodes === 0) MeshoptDecoder.useWorkers(workers);
+      pendingDecodes++;
+      try {
+        return await loader.loadAsync(file);
+      } finally {
+        pendingDecodes--;
+        if (pendingDecodes === 0) MeshoptDecoder.useWorkers(0);
+      }
     }
     const canvas = renderer.domElement;
     canvas.className = 'absolute inset-0 h-full w-full';
@@ -105,20 +125,22 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       if (loading.has(i)) return;
       loading.add(i);
       const name = cast[i];
-      loader.load(
-        '/' + name + '.glb',
-        (asset) => {
+      loadModel('/' + name + '.glb')
+        .then(async (asset: GLTF) => {
+          if (disposed) return release(asset.scene);
+          await renderer.compileAsync(asset.scene, camera, scene).catch(() => {});
           if (disposed) return release(asset.scene);
           const friend = companion(asset, i);
           friends[name] = friend;
           friend.model.visible = false;
           scene.add(friend.model);
           dirty = true;
-        },
-        undefined,
-        () => console.warn('Could not load', name),
-      );
+        })
+        .catch(() => {
+          if (!disposed) console.warn('Could not load', name);
+        });
     }
+    let quality = 1;
     const measure = () => {
       wide = innerWidth >= 1024;
       const rect = el.getBoundingClientRect();
@@ -127,9 +149,10 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       width = rect.width;
       height = rect.height;
       dock = wide ? Math.min(width * 0.86, innerHeight * 0.73) : Math.min(184, innerHeight * 0.23);
-      const pixels = Math.min(devicePixelRatio, wide ? 1.45 : 1.25);
-      const side = Math.round(
-        Math.max(width, height, wide ? width : Math.min(420, innerWidth)) * pixels,
+      const pixels = Math.min(devicePixelRatio, wide ? 1.45 : 1.25) * quality;
+      const side = Math.min(
+        805,
+        Math.round(Math.max(width, height, wide ? width : Math.min(420, innerWidth)) * pixels),
       );
       // The phone dock is much wider than tall. Avoid shading a square framebuffer there.
       // Reserve overscan for close passes without enlarging the pointer target.
@@ -138,9 +161,11 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       canvas.style.left = wide ? '-18%' : '0';
       canvas.style.top = wide ? '-15%' : '0';
       const cols = wide ? Math.round(side * 1.16) : side;
-      const rows = wide ? Math.round(side * 1.12) : Math.round(Math.max(height, dock) * pixels);
+      const rows = wide
+        ? Math.round(side * 1.12)
+        : Math.min(901, Math.round(Math.max(height, dock) * pixels));
       if (canvas.width !== cols || canvas.height !== rows) renderer.setSize(cols, rows, false);
-      environment?.resize(wide, wide ? innerHeight : Math.max(height, dock));
+      environment?.resize(wide, wide ? innerHeight : Math.max(height, dock), quality);
       const offset = wide ? 64 : dock + 72;
       document.documentElement.style.setProperty('--story-offset', offset + 'px');
       starts = measureStops();
@@ -172,18 +197,20 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       dirty = true;
     };
 
+    // This portal is fixed. Its virtual position changes with Lenis, even offscreen.
+    let culled = false;
     function wake() {
-      cancelAnimationFrame(raf);
+      cancelFrame(raf);
       if (!document.hidden && actor.current) {
         dirty = true;
-        raf = requestAnimationFrame(draw);
+        raf = requestFrame(draw);
       }
     }
     document.addEventListener('visibilitychange', wake, { signal });
     canvas.addEventListener(
       'webglcontextlost',
       () => {
-        cancelAnimationFrame(raf);
+        cancelFrame(raf);
         setReady(false);
         setFailed(true);
       },
@@ -198,14 +225,15 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       },
       { signal },
     );
-    // Measure RAF cadence independently of our own render cap. Only drop to
-    // half rate after sustained contention, then probe full speed again.
+    // Lower pixel density only after sustained contention. Recover at rest.
+    let previousWidth = 0,
+      previousHeight = 0;
     let lastTick = 0,
       slowFrames = 0,
       easeUntil = 0;
     let rig: ReturnType<typeof delivery>;
     function draw(now: number) {
-      raf = requestAnimationFrame(draw);
+      raf = requestFrame(draw);
       const y = scrollState.y;
       const still = motion.matches;
       if (still !== reduced) {
@@ -213,17 +241,35 @@ export function MiniQuang({ lang }: { lang: Lang }) {
         configureWorld();
         measure();
       }
+      if (!wide && top - y > innerHeight + 24) {
+        if (!culled) panel.style.visibility = 'hidden';
+        culled = true;
+        return;
+      }
+      if (culled) {
+        panel.style.visibility = '';
+        dirty = true;
+        culled = false;
+      }
       const dt = now - previous;
       const interval = now - lastTick;
       lastTick = now;
-      if (!wide && !still && y !== lastY && now > easeUntil && interval < 150) {
+      if (!still && y !== lastY && now > easeUntil && interval < 150) {
         slowFrames = Math.max(0, slowFrames + (interval > 24 ? 2 : -1));
         if (slowFrames >= 12) {
+          if (quality === 1) {
+            quality = 0.84;
+            measure();
+          }
           easeUntil = now + 3000;
           slowFrames = 0;
         }
       }
-      if (dt < (!wide && now < easeUntil ? 32 : 15.5)) return;
+      if (quality < 1 && now > easeUntil && y === lastY) {
+        quality = 1;
+        measure();
+      }
+      if (dt < 15) return;
       if (
         !dirty &&
         y === lastY &&
@@ -241,7 +287,7 @@ export function MiniQuang({ lang }: { lang: Lang }) {
         setChapter(index);
         lastChapter = index;
       }
-      for (let i = 0; i < 3; i++) if (y + innerHeight * 1.55 >= starts[i]) preload(i);
+      for (let i = 0; i < 3; i++) if (y + innerHeight * 1.1 >= starts[i]) preload(i);
       const compact = smooth(
         y,
         Math.max(0, top - 72),
@@ -254,8 +300,14 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       const pad = wide ? Math.max(76, (innerHeight - dock) / 2) : 66;
       const z = wide ? T.MathUtils.lerp(top, pad, compact) : Math.max(pad, top - y);
       panel.style.transform = 'translate3d(' + x + 'px,' + z + 'px,0)';
-      panel.style.width = w + 'px';
-      panel.style.height = h + 'px';
+      if (w !== previousWidth) {
+        panel.style.width = w + 'px';
+        previousWidth = w;
+      }
+      if (h !== previousHeight) {
+        panel.style.height = h + 'px';
+        previousHeight = h;
+      }
       panel.style.setProperty('--dock', String(wide ? 0 : compact));
       const phase = still ? (index === 4 ? 1 : 0.74) : t;
       const stack = index === 3 ? smooth(phase, 0, 0.19) * (1 - smooth(phase, 0.87, 1)) : 0;
@@ -328,34 +380,45 @@ export function MiniQuang({ lang }: { lang: Lang }) {
         );
       }
     }
-    loader.load(
-      '/mini-quang.glb',
-      (asset) => {
-        if (disposed) return release(asset.scene);
-        scene.add(asset.scene);
-        actor.current = createQuangMotion(asset.scene, asset.animations);
-        rig = delivery(asset.scene, glow, scene);
-        if (!motion.matches && scrollState.y < 40)
-          canvas.animate(
-            [
-              { opacity: 0, transform: 'translateY(-8%) scale(.76)' },
-              { opacity: 1, transform: 'none' },
-            ],
-            { duration: 520, easing: 'cubic-bezier(.18,.76,.25,1)' },
-          );
-        setReady(true);
-        wake();
-      },
-      undefined,
-      (err) => {
-        console.error(err);
-        setFailed(true);
-        setReady(false);
-      },
-    );
+    // Defer past StrictMode's trial mount. Decode in parallel with the first fetch.
+    queueMicrotask(() => {
+      if (disposed) return;
+      // Only the hero has textures. Start transcoder and geometry fetch together.
+      const ready = basis.init();
+      Promise.all([loadModel('/mini-quang.glb'), ready])
+        .then(async ([asset]) => {
+          if (disposed) return release(asset.scene);
+          scene.add(asset.scene);
+          actor.current = createQuangMotion(asset.scene, asset.animations);
+          rig = delivery(asset.scene, glow, scene);
+          await renderer.compileAsync(scene, camera).catch(() => {});
+          if (disposed) return;
+          if (!motion.matches && scrollState.y < 40)
+            canvas.animate(
+              [
+                { opacity: 0, transform: 'translateY(-8%) scale(.76)' },
+                { opacity: 1, transform: 'none' },
+              ],
+              { duration: 520, easing: 'cubic-bezier(.18,.76,.25,1)' },
+            );
+          setReady(true);
+          wake();
+        })
+        .catch((err) => {
+          if (disposed) return;
+          console.error(err);
+          setFailed(true);
+          setReady(false);
+        })
+        .finally(async () => {
+          await ready.catch(() => {});
+          if (basis.workerSourceURL) basis.dispose();
+        });
+    });
     return () => {
       disposed = true;
-      cancelAnimationFrame(raf);
+
+      cancelFrame(raf);
       abort.abort();
       resize.disconnect();
       document.documentElement.style.removeProperty('--story-offset');
@@ -363,6 +426,7 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       environment?.dispose();
       release(scene);
       renderer.dispose();
+      renderer.forceContextLoss();
       canvas.remove();
     };
   }, []);

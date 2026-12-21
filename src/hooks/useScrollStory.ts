@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react';
 import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
-
+import { setScrollClock } from './frame';
 export interface ScrollStoryState {
   y: number;
   /** Normalized scroll progress 0..1 */
@@ -33,7 +29,7 @@ export const STORY_CHAPTERS: readonly StoryChapterMeta[] = [
 ] as const;
 
 /**
- * Mutable singleton ref read at 60fps by Three.js useFrame & velocity-reactive
+ * Shared frame state read by Three.js and velocity-reactive
  * components with ZERO React re-renders.
  */
 export const scrollState: ScrollStoryState = {
@@ -55,23 +51,29 @@ export function scrollToChapter(indexOrId: number | string): void {
   const el = document.getElementById(targetId);
   if (!el) return;
 
-  const gap = indexOrId === 0 || targetId === 'top' ? 0 : parseFloat(document.documentElement.style.getPropertyValue('--story-offset')) || 64;
+  const gap =
+    indexOrId === 0 || targetId === 'top'
+      ? 0
+      : parseFloat(document.documentElement.style.getPropertyValue('--story-offset')) || 64;
   if (activeLenis) {
     activeLenis.scrollTo(el.getBoundingClientRect().top + window.scrollY - gap, { duration: 1.15 });
   } else {
-    window.scrollTo({top: el.getBoundingClientRect().top + scrollY - gap, behavior:'instant'});
+    window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - gap, behavior: 'instant' });
   }
 }
 
 export function useScrollStory() {
+  const [reduced, setReduced] = useState(
+    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   const [activeChapter, setActiveChapter] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    media.addEventListener('change', () => setReduced(media.matches), { signal });
 
-    let rafId = 0;
     let lastScrollY = window.scrollY;
     let cachedMaxScroll = 1;
     let cachedViewportMid = window.innerHeight * 0.42;
@@ -116,7 +118,7 @@ export function useScrollStory() {
       typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(() => {
             measureLayout();
-            ScrollTrigger.refresh();
+
             syncChapter(window.scrollY);
           })
         : null;
@@ -124,12 +126,12 @@ export function useScrollStory() {
 
     const onResize = () => {
       measureLayout();
-      ScrollTrigger.refresh();
+
       syncChapter(window.scrollY);
     };
     window.addEventListener('resize', onResize, { passive: true, signal });
 
-    if (prefersReducedMotion) {
+    if (reduced) {
       window.addEventListener('scroll', syncProgressFallback, { passive: true, signal });
       syncProgressFallback();
       return () => {
@@ -149,34 +151,23 @@ export function useScrollStory() {
     lenis.on('scroll', (e: Lenis) => {
       scrollState.progress = Math.min(1, Math.max(0, e.progress || 0));
       scrollState.velocity = e.velocity || 0;
-      ScrollTrigger.update();
+
       syncChapter(e.scroll ?? window.scrollY);
     });
 
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-
-    rafId = window.requestAnimationFrame(() => {
-      measureLayout();
-      syncProgressFallback();
-      ScrollTrigger.refresh();
-    });
+    syncProgressFallback();
+    setScrollClock((now) => lenis.raf(now));
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      setScrollClock();
       controller.abort();
       resizeObserver?.disconnect();
-      gsap.ticker.remove(tick);
       lenis.destroy();
       if (activeLenis === lenis) {
         activeLenis = null;
       }
     };
-  }, []);
+  }, [reduced]);
 
   return {
     activeChapter,

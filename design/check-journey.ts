@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { MeshoptDecoder } from 'meshoptimizer/decoder';
 import { createQuangMotion, items } from '../src/components/three/quangMotion';
 import { orbit } from '../src/components/three/cinema';
 import { cast, sampleAt } from '../src/components/three/journey';
@@ -10,7 +10,7 @@ import { delivery, companion } from '../src/components/three/delivery';
 
 const loader = new GLTFLoader()
   .setMeshoptDecoder(MeshoptDecoder)
-  .register(() => ({ name: 'poseTest', loadTexture: () => Promise.resolve(null) }));
+  .register(() => ({ name: 'KHR_texture_basisu', loadTexture: () => Promise.resolve(null) }));
 const load = async (name: string) =>
   loader.parseAsync(await Bun.file('public/' + name + '.glb').arrayBuffer(), '');
 const hero = await load('mini-quang');

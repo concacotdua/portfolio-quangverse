@@ -32,6 +32,7 @@ export function storyEffects(scene: T.Scene) {
     groups[0].add(leaf);
     return leaf;
   });
+  const contours: T.Vector3[] = [];
   for (let i = 0; i < 8; i++) {
     const points = [];
     for (let k = 0; k <= 64; k++) {
@@ -40,10 +41,16 @@ export function storyEffects(scene: T.Scene) {
         (0.61 - i * 0.053) * (1 + 0.12 * Math.sin(a * 3 + i * 0.19) + 0.09 * Math.sin(a * 5));
       points.push(new T.Vector3(radius * Math.cos(a), radius * 0.64 * Math.sin(a), i * 0.052));
     }
-    line(groups[0], points);
+    for (let k = 1; k < points.length; k++) contours.push(points[k - 1], points[k]);
   }
+  groups[0].add(new T.LineSegments(new T.BufferGeometry().setFromPoints(contours), ink));
   // Branches trace order routing from one central package to the surrounding network.
   const node = new T.IcosahedronGeometry(0.046, 1);
+  const beacons = new T.InstancedMesh(node, cyan, 7);
+  beacons.frustumCulled = false;
+  const locations: T.Vector3[] = [];
+  const matrix = new T.Matrix4();
+  groups[1].add(beacons);
   for (let i = 0; i < 7; i++) {
     const a = ((i + 0.3) * Math.PI * 2) / 7;
     const end = new T.Vector3(0.84 * Math.cos(a), 0.67 * Math.sin(a), 0.12);
@@ -52,9 +59,7 @@ export function storyEffects(scene: T.Scene) {
     paths.push(
       line(groups[1], new T.QuadraticBezierCurve3(new T.Vector3(), bend, end).getPoints(24)),
     );
-    const beacon = new T.Mesh(node, cyan);
-    beacon.position.copy(end);
-    groups[1].add(beacon);
+    locations.push(end);
   }
   const plates = [-1, 1].map((s) => {
     const plate = new T.Group();
@@ -62,12 +67,13 @@ export function storyEffects(scene: T.Scene) {
     plate.add(die);
     const traces = new T.LineSegments(new T.EdgesGeometry(die.geometry), ink);
     plate.add(traces);
-    for (let i = -2; i <= 2; i++) {
-      const pin = new T.Mesh(node, cyan);
-      pin.scale.set(0.33, 0.75, 0.29);
-      pin.position.set(i * 0.1, -0.295, 0.018);
-      plate.add(pin);
-    }
+    const pins = new T.InstancedMesh(node, cyan, 5);
+    for (let i = -2; i <= 2; i++)
+      pins.setMatrixAt(
+        i + 2,
+        matrix.makeScale(0.33, 0.75, 0.29).setPosition(i * 0.1, -0.295, 0.018),
+      );
+    plate.add(pins);
     groups[2].add(plate);
     plate.position.z = s;
     return plate;
@@ -82,27 +88,31 @@ export function storyEffects(scene: T.Scene) {
     });
     prop.getWorldPosition(root.position);
     root.position.z -= 0.055;
-    const unfold = smooth(t, .31, .52);
-    root.scale.setScalar(amount * (1 + .42 * unfold));
-    root.position.z += .45 * amount;
+    const unfold = smooth(t, 0.31, 0.52);
+    root.scale.setScalar(amount * (1 + 0.42 * unfold));
+    root.position.z += 0.45 * amount;
     ink.opacity = 0.8 * amount;
     if (index === 0) {
-      root.rotation.set(-1.18 + .54 * unfold, 0, -.42 + .55 * unfold);
+      root.rotation.set(-1.18 + 0.54 * unfold, 0, -0.42 + 0.55 * unfold);
       leaves.forEach((leaf, i) => {
         leaf.rotation.y = (i ? 1 : -1) * (1 - amount) * 1.49;
         leaf.position.z = -0.18;
       });
       groups[0].scale.z = 0.2 + 0.8 * smooth(t, 0.38, 0.55);
     } else if (index === 1) {
-      root.rotation.set(.48 * (1 - unfold), 0, .5 * unfold);
+      root.rotation.set(0.48 * (1 - unfold), 0, 0.5 * unfold);
       paths.forEach((path, i) => {
         const fraction = smooth(t, 0.3 + i * 0.012, 0.45 + i * 0.012);
         path.geometry.setDrawRange(0, Math.round(25 * fraction));
-        groups[1].children[2 * i + 1].scale.setScalar(fraction);
+        beacons.setMatrixAt(
+          i,
+          matrix.makeScale(fraction, fraction, fraction).setPosition(locations[i]),
+        );
       });
+      beacons.instanceMatrix.needsUpdate = true;
     } else {
       root.quaternion.copy(prop.getWorldQuaternion(orientation));
-      root.rotateZ(unfold * Math.PI / 2);
+      root.rotateZ((unfold * Math.PI) / 2);
       plates.forEach((plate, i) => {
         plate.position.z = (i ? 1 : -1) * (0.22 + 0.29 * amount);
       });

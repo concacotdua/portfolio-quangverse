@@ -1,3 +1,4 @@
+import { requestFrame, cancelFrame } from '../../hooks/frame';
 import React, { useEffect, useRef } from 'react';
 import {
   STORY_CHAPTERS,
@@ -54,24 +55,19 @@ export const ScrollProgressHUD: React.FC<ScrollProgressHUDProps> = ({
     }
 
     const abortController = new AbortController();
-    let cachedMaxScroll = Math.max(
-      1,
-      document.documentElement.scrollHeight - window.innerHeight
-    );
+    let cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     let isHidden = document.visibilityState === 'hidden';
     let rafId = 0;
 
     const onResize = () => {
-      cachedMaxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
+      cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     };
     window.addEventListener('resize', onResize, {
       passive: true,
       signal: abortController.signal,
     });
 
+    let prior = -1;
     const tick = () => {
       if (isHidden) {
         rafId = 0;
@@ -80,13 +76,18 @@ export const ScrollProgressHUD: React.FC<ScrollProgressHUDProps> = ({
       const p = scrollState
         ? Math.max(0, Math.min(1, scrollState.progress))
         : Math.max(0, Math.min(1, window.scrollY / cachedMaxScroll));
+      if (prior === p) {
+        rafId = requestFrame(tick);
+        return;
+      }
+      prior = p;
       if (barRef.current) {
         barRef.current.style.transform = `scaleY(${p.toFixed(4)})`;
       }
       if (pctRef.current) {
         pctRef.current.textContent = `${Math.round(p * 100)}%`;
       }
-      rafId = window.requestAnimationFrame(tick);
+      rafId = requestFrame(tick);
     };
 
     document.addEventListener(
@@ -94,20 +95,20 @@ export const ScrollProgressHUD: React.FC<ScrollProgressHUDProps> = ({
       () => {
         isHidden = document.visibilityState === 'hidden';
         if (isHidden && rafId) {
-          window.cancelAnimationFrame(rafId);
+          cancelFrame(rafId);
           rafId = 0;
         } else if (!isHidden && !rafId) {
-          rafId = window.requestAnimationFrame(tick);
+          rafId = requestFrame(tick);
         }
       },
-      { signal: abortController.signal }
+      { signal: abortController.signal },
     );
 
     if (!isHidden) {
-      rafId = window.requestAnimationFrame(tick);
+      rafId = requestFrame(tick);
     }
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+      if (rafId) cancelFrame(rafId);
       abortController.abort();
     };
   }, [scrollState, progress]);

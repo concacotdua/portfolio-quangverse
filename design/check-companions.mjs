@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { MeshoptDecoder } from 'meshoptimizer/decoder';
 import { AnimationMixer } from 'three';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);

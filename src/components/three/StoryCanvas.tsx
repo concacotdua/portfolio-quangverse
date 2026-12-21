@@ -90,7 +90,7 @@ export function createEnvironment(panel: HTMLElement, foreground: HTMLCanvasElem
     },
     { signal },
   );
-  function resize(desktop: boolean, height: number) {
+  function resize(desktop: boolean, height: number, quality: number) {
     if (wide !== desktop) {
       wide = desktop;
       uniforms.mobile.value = Number(!wide);
@@ -100,14 +100,16 @@ export function createEnvironment(panel: HTMLElement, foreground: HTMLCanvasElem
       dust.geometry = new T.BufferGeometry();
       for (const [name, attr] of Object.entries(lines.geometry.attributes))
         dust.geometry.setAttribute(name, attr);
+      void renderer.compileAsync(scene, camera).catch(() => {});
       if (wide) backdrop.append(canvas);
       else panel.insertBefore(canvas, foreground);
     }
-    dpr = Math.min(
-      devicePixelRatio,
-      wide ? 1.15 : 1.5,
-      Math.sqrt((wide ? 1350000 : 280000) / (innerWidth * height)),
-    );
+    dpr =
+      Math.min(
+        devicePixelRatio,
+        wide ? 1.15 : 1.5,
+        Math.sqrt((wide ? 1350000 : 280000) / (innerWidth * height)),
+      ) * quality;
     if (canvas.width !== Math.round(innerWidth * dpr) || canvas.height !== Math.round(height * dpr))
       renderer.setSize(Math.round(innerWidth * dpr), Math.round(height * dpr), false);
     uniforms.density.value = dpr * (wide ? 1 : 0.78);

@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowDown, ArrowUpRight, Mail, MapPin, Terminal } from 'lucide-react';
 import { PROFILE, type Lang } from '../data/profile';
@@ -6,8 +6,33 @@ import { MagneticButton } from '../components/bespoke/MagneticButton';
 import { TextReveal } from '../components/bespoke/TextReveal';
 
 const MiniQuang = lazy(() =>
-  import('../components/three/MiniQuang').then((m) => ({ default: m.MiniQuang }))
+  import('../components/three/MiniQuang').then((m) => ({ default: m.MiniQuang })),
 );
+
+function HeroModel({ lang }: { lang: Lang }) {
+  const [load, setLoad] = useState(false);
+  useEffect(() => {
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => setLoad(true), { timeout: 300 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(() => setLoad(true), 32);
+    return () => clearTimeout(id);
+  }, []);
+  const poster = (
+    <div
+      className="mx-auto aspect-[9/10] max-w-[242px] lg:max-w-none w-full mb-11"
+      aria-hidden="true"
+    />
+  );
+  return load ? (
+    <Suspense fallback={poster}>
+      <MiniQuang lang={lang} />
+    </Suspense>
+  ) : (
+    poster
+  );
+}
 
 interface HeroSectionProps {
   lang: Lang;
@@ -100,9 +125,7 @@ export function HeroSection({ lang, onExplore }: HeroSectionProps) {
             </div>
 
             <div className="row-start-4 lg:row-auto">
-              <Suspense fallback={<div className="mx-auto aspect-[9/10] max-w-[242px] lg:max-w-none w-full mb-11" aria-hidden="true" />}>
-                <MiniQuang lang={lang} />
-              </Suspense>
+              <HeroModel lang={lang} />
             </div>
           </div>
         </div>

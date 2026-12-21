@@ -2,6 +2,10 @@ import { AnimationClip, AnimationMixer, Group, LoopOnce } from 'three';
 
 import type { Sample } from './journey';
 export const items = ['Map', 'Parcel', 'Chip'];
+const stowTime = 0.82;
+const drawTime = 0.92;
+const reveal = stowTime + drawTime;
+const finish = reveal + 1.2;
 const gestures = ['Inspect', 'Offer', 'Spin'];
 
 export function createQuangMotion(model: Group, clips: AnimationClip[]) {
@@ -25,7 +29,19 @@ export function createQuangMotion(model: Group, clips: AnimationClip[]) {
   let idle = 0;
 
   function play(to: number) {
-    manual = { from: held, to, elapsed: held === to ? 1.27 : 0 };
+    // A second tap while reaching only changes the destination. During withdrawal,
+    // resume the inverse clip at the same pose instead of jumping to an open palm.
+    if (manual && manual.elapsed < stowTime) {
+      manual.to = to;
+      return;
+    }
+    if (manual && manual.elapsed < reveal) {
+      if (manual.to === to) return;
+      const progress = (manual.elapsed - stowTime) / drawTime;
+      manual = { from: held, to, elapsed: (1 - progress) * stowTime };
+      return;
+    }
+    manual = { from: held, to, elapsed: held === to ? reveal : 0 };
   }
 
   function update(dt: number, story: Sample | null, px: number, py: number, still: boolean) {
@@ -37,11 +53,12 @@ export function createQuangMotion(model: Group, clips: AnimationClip[]) {
     if (manual) {
       manual.elapsed += dt;
       const { from, to, elapsed } = manual;
-      if (elapsed < 0.57) sample = { item: from, action: 'Stow', phase: elapsed / 0.57 };
-      else if (elapsed < 1.27) sample = { item: to, action: 'Draw', phase: (elapsed - 0.57) / 0.7 };
-      else if (elapsed < 2.47)
-        sample = { item: to, action: gestures[to], phase: (elapsed - 1.27) / 1.2 };
-      else sample = { item: to, action: 'Idle', phase: ((elapsed - 2.47) % 3) / 3 };
+      if (elapsed < stowTime) sample = { item: from, action: 'Stow', phase: elapsed / stowTime };
+      else if (elapsed < reveal)
+        sample = { item: to, action: 'Draw', phase: (elapsed - stowTime) / drawTime };
+      else if (elapsed < finish)
+        sample = { item: to, action: gestures[to], phase: (elapsed - reveal) / 1.2 };
+      else sample = { item: to, action: 'Idle', phase: ((elapsed - finish) % 3) / 3 };
     } else if (!story) {
       idle += dt;
       sample = { item: 2, action: 'Idle', phase: (idle % 3) / 3 };

@@ -7,9 +7,9 @@ import { AnimationMixer } from 'three';
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 for (const [name, clips] of Object.entries({
-  Kingfisher: ['Idle', 'Scout', 'Flutter'],
-  Otter: ['Idle', 'Peek', 'Wave'],
-  Cuttlefish: ['Idle', 'Glide', 'Hello'],
+  Kingfisher: ['Idle', 'Scout', 'Flutter','Flight','Brake'],
+  Otter: ['Idle', 'Peek', 'Wave','Vault','Catch'],
+  Cuttlefish: ['Idle', 'Glide', 'Hello','Dive','Scan'],
 })) {
   const bytes = await readFile('public/' + name.toLowerCase() + '.glb');
   const asset = await loader.parseAsync(Uint8Array.from(bytes).buffer, '');

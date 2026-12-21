@@ -40,11 +40,13 @@ export function journeyAt(y: number, starts: number[]) {
   return { index, t };
 }
 
+// Draw and Stow have eased Blender keys already. Scrub them linearly.
 export function sampleAt(index: number, t: number): Sample {
-  if (index === 0 && t < 0.15) return { item: 2, action: 'Stow', phase: smooth(t, 0, 0.15) };
-  if (index >= 3) return { item: 2, action: 'Idle', phase: t };
-  if (index < 2 && t > 0.91) return { item: index, action: 'Stow', phase: smooth(t, 0.91, 1) };
+  if (index === 0 && t < 0.15) return { item: 2, action: 'Stow', phase: t / 0.15 };
+  if (index === 4) return { item: 2, action: 'Wave', phase: t };
+  if (index === 3) return { item: 2, action: 'Idle', phase: t };
+  if (index < 2 && t > 0.91) return { item: index, action: 'Stow', phase: (t - 0.91) / (1 - 0.91) };
   const start = index === 0 ? 0.15 : 0;
-  if (t < 0.31) return { item: index, action: 'Draw', phase: smooth(t, start, 0.31) };
+  if (t < 0.31) return { item: index, action: 'Draw', phase: (t - start) / (0.31 - start) };
   return { item: index, action: ['Inspect', 'Offer', 'Spin'][index], phase: smooth(t, 0.31, 0.65) };
 }

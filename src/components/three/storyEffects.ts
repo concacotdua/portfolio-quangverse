@@ -82,17 +82,19 @@ export function storyEffects(scene: T.Scene) {
     });
     prop.getWorldPosition(root.position);
     root.position.z -= 0.055;
-    root.scale.setScalar(amount);
+    const unfold = smooth(t, .31, .52);
+    root.scale.setScalar(amount * (1 + .42 * unfold));
+    root.position.z += .45 * amount;
     ink.opacity = 0.8 * amount;
     if (index === 0) {
-      root.rotation.set(-1.08, 0, -0.24);
+      root.rotation.set(-1.18 + .54 * unfold, 0, -.42 + .55 * unfold);
       leaves.forEach((leaf, i) => {
         leaf.rotation.y = (i ? 1 : -1) * (1 - amount) * 1.49;
         leaf.position.z = -0.18;
       });
       groups[0].scale.z = 0.2 + 0.8 * smooth(t, 0.38, 0.55);
     } else if (index === 1) {
-      root.rotation.set(0, 0, 0);
+      root.rotation.set(.48 * (1 - unfold), 0, .5 * unfold);
       paths.forEach((path, i) => {
         const fraction = smooth(t, 0.3 + i * 0.012, 0.45 + i * 0.012);
         path.geometry.setDrawRange(0, Math.round(25 * fraction));
@@ -100,6 +102,7 @@ export function storyEffects(scene: T.Scene) {
       });
     } else {
       root.quaternion.copy(prop.getWorldQuaternion(orientation));
+      root.rotateZ(unfold * Math.PI / 2);
       plates.forEach((plate, i) => {
         plate.position.z = (i ? 1 : -1) * (0.22 + 0.29 * amount);
       });

@@ -12,6 +12,7 @@ export interface StatItem {
 }
 
 export interface ExperienceBullet {
+  businessFlow?: boolean;
   title: LocalizedText;
   items: LocalizedText[];
 }
@@ -41,18 +42,17 @@ export interface ProjectItem {
 }
 
 export interface SkillGroup {
-  id: string;
+  id: 'frontend' | 'backend' | 'ops-ai';
   category: LocalizedText;
-  accent: string;
-  skills: string[];
+  rows: { vi: string; en: string; tools: string }[];
 }
 
 export const PROFILE = {
   name: 'Nguyễn Ngọc Quang',
   shortName: 'Quang Nguyen',
   role: {
-    vi: 'Product Engineer · Full-stack & AI Systems',
-    en: 'Product Engineer · Full-stack & AI Systems',
+    vi: 'Frontend Engineer · Product & AI Systems',
+    en: 'Frontend Engineer · Product & AI Systems',
   },
   location: {
     vi: 'Biên Hòa, Đồng Nai, Việt Nam',
@@ -64,12 +64,12 @@ export const PROFILE = {
   githubHandle: 'github.com/concacotdua',
   avatar: '/github-avatar.png',
   availability: {
-    vi: 'Sẵn sàng cho cơ hội Product / Full-stack & AI Systems',
-    en: 'Open to Product / Full-stack & AI Systems roles',
+    vi: 'Sẵn sàng cho cơ hội Frontend / Product & AI Systems',
+    en: 'Open to Frontend / Product & AI Systems roles',
   },
   bio: {
-    vi: 'Product Engineer với 2+ năm kinh nghiệm xây dựng và vận hành các hệ thống web end-to-end — từ số hóa bản đồ GIS đến nền tảng thương mại điện tử, B2B ERP và hệ thống đối tác doanh nghiệp. Thế mạnh là tự chủ toàn trình (Frontend, Backend, Technical SEO, Observability, QA tự động) kết hợp nền tảng kỹ thuật sâu về Full-stack, Rust và AI Agent workflow.',
-    en: 'Product Engineer with 2+ years of experience building and operating end-to-end web systems — from physical GIS map digitization to high-scale e-commerce, B2B ERP, and enterprise partner platforms. Strong ownership across Frontend, Backend, Technical SEO, Observability, and automated QA, backed by deep systems work in Rust and human-in-the-loop AI Agent workflows.',
+    vi: 'Frontend Engineer với 2+ năm kinh nghiệm xây dựng sản phẩm web hiệu năng cao — từ sàn thương mại điện tử, B2B ERP đến Mobile WebView Mini-App. Thế mạnh cốt lõi là kiến trúc giao diện hiện đại (React, Next.js, Vue/Nuxt), tối ưu hiệu năng & Technical SEO, đồng thời làm chủ tốt Backend, Rust và AI Agent workflow.',
+    en: 'Frontend Engineer with 2+ years of experience crafting high-performance web products — from GIS web apps to e-commerce storefronts, B2B ERPs, and mobile WebView mini-apps. Core strength in modern UI architecture (React, Next.js, Vue/Nuxt), web performance, and Technical SEO, backed by hands-on Backend, Rust, and AI Agent engineering.',
   },
   nav: {
     experience: { vi: 'Kinh nghiệm', en: 'Experience' },
@@ -122,14 +122,15 @@ export const PROFILE = {
       stack: ['TypeScript', 'Next.js 15', 'React 19', 'Vue / Nuxt', 'Node.js / Express', 'MySQL', 'Socket.IO', 'Playwright'],
       groups: [
         {
+          businessFlow: true,
           title: {
             vi: 'Nền tảng B2B Doanh nghiệp (Vua Thợ Business Customize — 3 repos: API, B2B Portal, Ops CMS)',
             en: 'Enterprise B2B Platform (Vua Thợ Business Customize — 3 repos: API, B2B Portal, Ops CMS)',
           },
           items: [
             {
-              vi: 'Thiết kế và xây dựng hệ thống quản trị đối tác doanh nghiệp (pilot Hoa Sen Home) gồm đầy đủ luồng: quản lý đối tác/chi nhánh, đặt thợ, ví chung & đối soát kế toán, báo giá theo phiên bản, nghiệm thu, quyết toán và lưu trữ chứng từ/hóa đơn trên Private S3.',
-              en: 'Architected and built an enterprise partner operations platform (Hoa Sen Home pilot) covering partner/branch onboarding, worker dispatch, shared wallet & accounting reconciliation, versioned quotations, rework/acceptance, settlement, and Private S3 invoice/document storage.',
+              vi: 'Xây dựng cổng quản trị đối tác và chi nhánh cho đợt triển khai thử tại Hoa Sen Home. Tích hợp xử lý đơn, yêu cầu làm lại, quyết toán và lưu hóa đơn trên S3 riêng.',
+              en: 'Built the partner and branch portal for the Hoa Sen Home pilot, connecting job management, rework requests, settlement and private S3 invoice storage.',
             },
             {
               vi: 'Chuẩn hóa kiến trúc production: sinh TypeScript types tự động từ OpenAPI contract cho 2 portal, Socket.IO realtime, rate limiting theo tài khoản/hệ thống, Prometheus metrics (/internal/metrics), collector gom lỗi frontend theo fingerprint và dashboard đo Web Vitals (p50/p75/p90).',
@@ -232,8 +233,8 @@ export const PROFILE = {
       },
       highlights: [
         {
-          vi: 'Rút ngắn thời gian xử lý CPU trung vị từ 17 µs xuống 7 µs (~59%, nhanh gấp 2.4 lần) trên payload 5 KB HTML.',
-          en: 'Cut median CPU compression time from 17 µs to 7 µs (~59%, ~2.4× faster) on synthetic 5 KB HTML payloads.',
+          vi: 'So sánh hai bộ nén trên cùng mẫu HTML 5.000 byte. Trên AMD64, thời gian CPU trung vị giảm từ 17 µs xuống 7 µs.',
+          en: 'Cut median CPU compression time from 17 µs to 7 µs (~59%, ~2.4× faster) on a synthetic 5,000-byte HTML sample on AMD64.',
         },
         {
           vi: 'Xác minh byte-for-byte round trips chính xác tuyệt đối trên cả kiến trúc AMD64 và ARM64.',
@@ -332,58 +333,31 @@ export const PROFILE = {
   skills: [
     {
       id: 'frontend',
-      category: {
-        vi: 'Frontend, SEO & WebView',
-        en: 'Frontend, SEO & WebView',
-      },
-      accent: 'emerald',
-      skills: [
-        'TypeScript',
-        'React 19',
-        'Next.js (App Router)',
-        'Vue',
-        'Nuxt',
-        'Technical SEO (Schema, Sitemap, Canonical/301)',
-        'Zustand',
-        'TanStack Query',
-        'Tailwind CSS',
+      category: { vi: 'Frontend, SEO & WebView', en: 'Frontend, SEO & WebView' },
+      rows: [
+        { vi: 'Giao diện', en: 'Interface', tools: 'TypeScript · React 19 · Next.js 15 (App Router) · Vue · Nuxt' },
+        { vi: 'Trạng thái', en: 'State', tools: 'Zustand · TanStack Query' },
+        { vi: 'Đồ họa', en: 'Rendering', tools: 'Tailwind CSS · Three.js · WebGL' },
+        { vi: 'SEO kỹ thuật', en: 'Technical SEO', tools: 'Schema · Sitemap · Canonical · 301' },
       ],
     },
     {
       id: 'backend',
-      category: {
-        vi: 'Backend & Data',
-        en: 'Backend & Data',
-      },
-      accent: 'cyan',
-      skills: [
-        'Node.js',
-        'Express',
-        'Rust (Tokio, Axum)',
-        'MySQL',
-        'PostgreSQL',
-        'SQLite',
-        'pgvector',
-        'Socket.IO',
-        'OpenAPI',
-        'Private S3',
+      category: { vi: 'Backend & dữ liệu', en: 'Backend & Data' },
+      rows: [
+        { vi: 'Runtime', en: 'Runtime', tools: 'Node.js · Express · Rust (Tokio, Axum) · io_uring' },
+        { vi: 'Giao tiếp', en: 'Interfaces', tools: 'Socket.IO · OpenAPI Codegen' },
+        { vi: 'Lưu trữ', en: 'Storage', tools: 'MySQL · PostgreSQL · pgvector · SQLite · Private S3' },
       ],
     },
     {
       id: 'ops-ai',
-      category: {
-        vi: 'QA, Ops & AI Systems',
-        en: 'QA, Ops & AI Systems',
-      },
-      accent: 'violet',
-      skills: [
-        'Playwright E2E',
-        'Docker',
-        'Prometheus Metrics',
-        'Web Vitals (p50/p75/p90)',
-        'Model Context Protocol (MCP)',
-        'FFmpeg',
-        'Web GIS (Leaflet / GeoServer)',
+      category: { vi: 'QA, vận hành & hệ thống AI', en: 'QA, Ops & AI Systems' },
+      rows: [
+        { vi: 'Kiểm thử', en: 'Testing', tools: 'Playwright E2E · Web Vitals (p50/p75/p90)' },
+        { vi: 'Vận hành', en: 'Operations', tools: 'Docker · Prometheus Metrics' },
+        { vi: 'AI & media', en: 'AI & media', tools: 'Model Context Protocol (MCP) · FFmpeg' },
+        { vi: 'Web GIS', en: 'Web GIS', tools: 'Leaflet · GeoServer' },
       ],
     },
   ] as SkillGroup[],

@@ -1,3 +1,4 @@
+import { CopyEmail } from '../components/bespoke/CopyEmail';
 import { Github, Mail, MapPin, Phone } from 'lucide-react';
 import { PROFILE, type Lang } from '../data/profile';
 import { MagneticButton } from '../components/bespoke/MagneticButton';
@@ -10,7 +11,7 @@ export function FooterSection({ lang }: FooterSectionProps) {
   return (
     <footer id="contact" className="relative border-t border-white/[0.08] py-24 sm:py-32">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-white/[0.1] bg-zinc-950/65 p-8 backdrop-blur-xl sm:p-12">
+        <div className="rounded-3xl border border-white/[0.1] bg-zinc-950/65 p-5 sm:p-8 backdrop-blur-xl lg:p-12">
           <p className="font-mono text-xs font-medium uppercase tracking-widest text-emerald-400">
             05 / {lang === 'vi' ? 'LIÊN HỆ' : 'CONTACT'}
           </p>
@@ -21,28 +22,30 @@ export function FooterSection({ lang }: FooterSectionProps) {
           </h2>
           <p className="mt-4 max-w-xl text-sm text-zinc-300 sm:text-base">
             {lang === 'vi'
-              ? 'Luôn sẵn sàng trao đổi về vị trí Product Engineer, Full-stack Engineer hoặc các dự án AI Systems / Rust.'
-              : 'Always open to discussing Product Engineer, Full-stack Engineer, or Rust / AI Systems opportunities.'}
+              ? 'Luôn sẵn sàng trao đổi về vị trí Frontend Engineer, Product Engineer hoặc các dự án AI Systems / Rust.'
+              : 'Always open to discussing Frontend Engineer, Product Engineer, or Rust / AI Systems opportunities.'}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3.5">
             <MagneticButton
               href={`mailto:${PROFILE.email}`}
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-400 px-6 py-3 text-sm font-semibold text-zinc-950 shadow-lg shadow-emerald-500/20 transition-colors hover:bg-emerald-300"
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-400 px-6 max-[360px]:px-3 py-3 text-sm font-semibold text-zinc-950 shadow-lg shadow-emerald-500/20 transition-colors hover:bg-emerald-300"
             >
               <Mail className="h-4 w-4" />
               <span>{PROFILE.email}</span>
             </MagneticButton>
 
             <MagneticButton
+              variant="secondary"
               href={PROFILE.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-medium text-zinc-100 transition-colors hover:border-emerald-400/40 hover:bg-white/[0.08]"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 max-[360px]:px-3 py-3 text-sm font-medium text-zinc-100 transition-colors hover:border-emerald-400/40 hover:bg-white/[0.08]"
             >
               <Github className="h-4 w-4 text-emerald-300" />
               <span>{PROFILE.githubHandle}</span>
             </MagneticButton>
+            <CopyEmail lang={lang} />
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/[0.08] pt-6 font-mono text-xs text-zinc-400">

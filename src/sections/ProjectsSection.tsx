@@ -48,7 +48,7 @@ export function ProjectsSection({ lang }: ProjectsSectionProps) {
           >
             <SpotlightCard
               spotlightColor="rgba(16, 185, 129, 0.16)"
-              className="rounded-2xl border border-emerald-400/20 bg-zinc-950/65 p-6 backdrop-blur-xl sm:p-8"
+              className="rounded-2xl border border-emerald-400/20 bg-zinc-950/65 p-4 backdrop-blur-xl sm:p-8"
             >
               <div className="grid gap-8 ">
                 <div className="min-w-0">

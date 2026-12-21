@@ -7,6 +7,8 @@ import { scrollState, scrollToChapter } from '../../hooks/useScrollStory';
 import { PROFILE, type Lang } from '../../data/profile';
 import { createQuangMotion, items } from './quangMotion';
 import { cast, journeyAt, measureStops, pageTop, sampleAt, smooth } from './journey';
+import { createEnvironment } from './StoryCanvas';
+import { orbit } from './cinema';
 import { companion, delivery, type Friend } from './delivery';
 
 const labels = {
@@ -58,6 +60,15 @@ export function MiniQuang({ lang }: { lang: Lang }) {
     const canvas = renderer.domElement;
     canvas.className = 'absolute inset-0 h-full w-full';
     panel.prepend(canvas);
+    let environment: ReturnType<typeof createEnvironment>;
+    let reduced = motion.matches;
+    const configureWorld = () => {
+      if (motion.matches) {
+        environment?.dispose();
+        environment = undefined;
+      } else environment ??= createEnvironment(panel, canvas);
+    };
+    configureWorld();
     scene.add(new T.HemisphereLight(0xfff4ea, 0xabadcd, 1.23));
     for (const [color, intensity, x, y, z] of [
       [0xffe0bc, 2.45, -4, 5, 4],
@@ -120,10 +131,24 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       const side = Math.round(
         Math.max(width, height, wide ? width : Math.min(420, innerWidth)) * pixels,
       );
-      if (canvas.width !== side) renderer.setSize(side, side, false);
-      document.documentElement.style.setProperty('--story-offset', (wide ? 64 : dock + 72) + 'px');
+      // The phone dock is much wider than tall. Avoid shading a square framebuffer there.
+      // Reserve overscan for close passes without enlarging the pointer target.
+      canvas.style.width = wide ? '136%' : '100%';
+      canvas.style.height = wide ? '130%' : '100%';
+      canvas.style.left = wide ? '-18%' : '0';
+      canvas.style.top = wide ? '-15%' : '0';
+      const cols = wide ? Math.round(side * 1.16) : side;
+      const rows = wide ? Math.round(side * 1.12) : Math.round(Math.max(height, dock) * pixels);
+      if (canvas.width !== cols || canvas.height !== rows) renderer.setSize(cols, rows, false);
+      environment?.resize(wide, wide ? innerHeight : Math.max(height, dock));
+      const offset = wide ? 64 : dock + 72;
+      document.documentElement.style.setProperty('--story-offset', offset + 'px');
       starts = measureStops();
-      skillTops = Array.from(document.querySelectorAll<HTMLElement>('[data-skill]'), pageTop);
+      // Match the navigation landing point, allowing for fractional scroll positions.
+      skillTops = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-skill]'),
+        (section) => pageTop(section) - offset - 1,
+      );
       dirty = true;
     };
     const resize = new ResizeObserver(measure);
@@ -146,7 +171,7 @@ export function MiniQuang({ lang }: { lang: Lang }) {
     invalidate.current = () => {
       dirty = true;
     };
-    motion.addEventListener('change', invalidate.current, { signal });
+
     function wake() {
       cancelAnimationFrame(raf);
       if (!document.hidden && actor.current) {
@@ -175,12 +200,19 @@ export function MiniQuang({ lang }: { lang: Lang }) {
     );
     // Measure RAF cadence independently of our own render cap. Only drop to
     // half rate after sustained contention, then probe full speed again.
-    let lastTick = 0, slowFrames = 0, easeUntil = 0;
+    let lastTick = 0,
+      slowFrames = 0,
+      easeUntil = 0;
     let rig: ReturnType<typeof delivery>;
     function draw(now: number) {
       raf = requestAnimationFrame(draw);
       const y = scrollState.y;
       const still = motion.matches;
+      if (still !== reduced) {
+        reduced = still;
+        configureWorld();
+        measure();
+      }
       const dt = now - previous;
       const interval = now - lastTick;
       lastTick = now;
@@ -196,8 +228,10 @@ export function MiniQuang({ lang }: { lang: Lang }) {
         !dirty &&
         y === lastY &&
         (still || lastChapter >= 0 || dt < 32 || (!wide && y >= top + height + 44))
-      )
+      ) {
+        environment?.paint(now, false);
         return;
+      }
       const { index, t } = journeyAt(y, starts);
 
       dirty = false;
@@ -241,10 +275,13 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       const viewWidth = 4 + (index === 4 ? 2.88 : 2.1) * duo;
       const vertical = Math.max(wide || index < 0 || index > 2 ? 4.34 : 5.14, (viewWidth * h) / w);
       const shift = !wide && index >= 0 && index < 3 ? 0.23 : 0;
-      camera.top = vertical / 2 - shift;
-      camera.bottom = -vertical / 2 - shift;
-      camera.right = (vertical * 0.5 * w) / h;
+      const halfH = vertical * (wide ? 0.65 : 0.5);
+      camera.top = halfH - shift;
+      camera.bottom = -halfH - shift;
+      camera.right = (vertical * (wide ? 0.68 : 0.5) * w) / h;
       camera.left = -camera.right;
+      const heroPhase = smooth(y, 0, starts[0]);
+      orbit(camera, index, index < 0 ? heroPhase : phase, !wide, still);
       camera.updateProjectionMatrix();
       const sample = index < 0 ? null : sampleAt(index, phase);
       rig.restore();
@@ -259,15 +296,37 @@ export function MiniQuang({ lang }: { lang: Lang }) {
         lastItem = active;
         select(active);
       }
-      rig.place(index, phase, friends, still);
+      rig.place(index, phase, friends, still, !wide);
       if (index === 3) {
-        const focus = skillTops.reduce((v, n, i) => (y + innerHeight * 0.58 >= n ? i : v), 0);
+        const focus = skillTops.reduce((v, n, i) => (y >= n ? i : v), 0);
         if (focus !== lastSkill) {
           lastSkill = focus;
           setSkill(focus);
         }
       }
       renderer.render(scene, camera);
+      if (environment) {
+        const companion = friends[cast[index === 3 ? 2 : index]];
+        const source = companion?.model.visible
+          ? index === 0
+            ? companion.socket
+            : index === 3
+              ? companion.model
+              : rig.props[index]
+          : undefined;
+        environment.update(
+          now,
+          index,
+          index < 0 ? heroPhase : t,
+          source,
+          camera,
+          x,
+          z,
+          w,
+          h,
+          Math.min(1, Math.abs(scrollState.velocity) / 65),
+        );
+      }
     }
     loader.load(
       '/mini-quang.glb',
@@ -301,6 +360,7 @@ export function MiniQuang({ lang }: { lang: Lang }) {
       resize.disconnect();
       document.documentElement.style.removeProperty('--story-offset');
       actor.current = null;
+      environment?.dispose();
       release(scene);
       renderer.dispose();
       canvas.remove();
@@ -332,6 +392,21 @@ export function MiniQuang({ lang }: { lang: Lang }) {
           role="img"
           aria-label={'Mini Quang · ' + labels[lang][selected]}
         >
+          {!ready && !failed && (
+            <svg
+              className="quang-loader"
+              aria-hidden="true"
+              viewBox="0 0 48 48"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            >
+              <circle cx="24" cy="24" r="21" opacity=".2" />
+              <path d="M39 39l6 6" />
+              <path className="orbit" d="M3 24A21 21 0 0 1 24 3" />
+            </svg>
+          )}
           {failed ? (
             <img
               className="absolute inset-0 h-full w-full object-contain"
@@ -378,7 +453,7 @@ export function MiniQuang({ lang }: { lang: Lang }) {
                   aria-label={PROFILE.skills[i].category[lang]}
                   onClick={() => scrollToChapter('skill-' + i)}
                   className={
-                    'pointer-events-auto cursor-pointer border-l-2 bg-[#07090e]/90 px-2 py-2 font-mono text-[10px] lg:text-xs ' +
+                    'pointer-events-auto cursor-pointer border-l-2 bg-paper/90 px-2 py-2 font-mono text-[10px] lg:text-xs ' +
                     (skill === i
                       ? 'border-emerald-300 text-emerald-300'
                       : 'border-transparent text-zinc-300')

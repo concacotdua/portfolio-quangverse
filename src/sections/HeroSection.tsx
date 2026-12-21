@@ -18,7 +18,7 @@ export function HeroSection({ lang, onExplore }: HeroSectionProps) {
   return (
     <section
       id="top"
-      className="relative bg-gradient-to-r from-[#07090e]/80 to-[#07090e]/20 flex min-h-screen flex-col justify-center overflow-clip pt-24 pb-16 sm:pt-28 sm:pb-20"
+      className="relative bg-gradient-to-r from-paper/80 to-paper/20 flex min-h-screen flex-col justify-center overflow-clip pt-24 pb-16 sm:pt-28 sm:pb-20"
     >
       <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="lg:min-h-[510px]">
@@ -32,7 +32,7 @@ export function HeroSection({ lang, onExplore }: HeroSectionProps) {
                 className="mb-6 justify-self-start inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1.5 backdrop-blur-md"
               >
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="absolute inline-flex h-full w-full motion-safe:animate-ping motion-safe:[animation-iteration-count:2] rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
                 </span>
                 <span className="font-mono text-xs text-emerald-200">
@@ -89,6 +89,7 @@ export function HeroSection({ lang, onExplore }: HeroSectionProps) {
                 </MagneticButton>
 
                 <MagneticButton
+                  variant="secondary"
                   href={`mailto:${PROFILE.email}`}
                   className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-zinc-950/50 px-6 py-3 text-sm font-medium text-zinc-100 backdrop-blur-md transition-colors hover:border-emerald-400/40 hover:bg-white/[0.08]"
                 >
@@ -149,7 +150,7 @@ export function HeroSection({ lang, onExplore }: HeroSectionProps) {
             <span>
               {lang === 'vi' ? 'Cuộn để khám phá hành trình' : 'Scroll to explore the story'}
             </span>
-            <ArrowDown className="h-3.5 w-3.5 animate-bounce text-emerald-400" />
+            <ArrowDown className="h-3.5 w-3.5 motion-safe:animate-bounce motion-safe:[animation-iteration-count:2] text-emerald-400" />
           </button>
         </motion.div>
       </div>

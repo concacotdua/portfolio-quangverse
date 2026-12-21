@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { Briefcase, CheckCircle2 } from 'lucide-react';
+import { Briefcase } from 'lucide-react';
+import { BusinessFlow } from '../components/bespoke/BusinessFlow';
 import { PROFILE, type Lang } from '../data/profile';
 import { SpotlightCard } from '../components/bespoke/SpotlightCard';
 
@@ -26,8 +27,8 @@ export function ExperienceSection({ lang }: ExperienceSectionProps) {
             </div>
             <p className="mt-4 max-w-2xl text-sm text-zinc-300/80">
               {lang === 'vi'
-                ? 'Hành trình tự chủ toàn trình: từ số hóa lớp dữ liệu GIS tại IGEO đến kiến trúc đa repo, Technical SEO & QA tự động tại Vua Thợ.'
-                : 'End-to-end ownership: from physical GIS digitization at IGEO to multi-repo architecture, Technical SEO & automated QA at Vua Thợ.'}
+                ? 'Từ số hóa bản đồ Web GIS tại IGEO đến kiến trúc Frontend đa repo, Technical SEO & QA tự động tại Vua Thợ.'
+                : 'From physical GIS digitization at IGEO to multi-repo Frontend architecture, Technical SEO & automated QA at Vua Thợ.'}
             </p>
           </div>
 
@@ -46,7 +47,7 @@ export function ExperienceSection({ lang }: ExperienceSectionProps) {
               className="relative md:pl-12"
             >
               {/* Timeline Node */}
-              <div className="absolute top-6 left-0 hidden h-8 w-8 items-center justify-center rounded-full border border-emerald-400/40 bg-[#07090e]/90 text-emerald-300 shadow-lg shadow-emerald-500/10 backdrop-blur-md md:flex">
+              <div className="absolute top-6 left-0 hidden h-8 w-8 items-center justify-center rounded-full border border-emerald-400/40 bg-paper/90 text-emerald-300 shadow-lg shadow-emerald-500/10 backdrop-blur-md md:flex">
                 <Briefcase className="h-3.5 w-3.5" />
               </div>
 
@@ -91,13 +92,14 @@ export function ExperienceSection({ lang }: ExperienceSectionProps) {
                       <h4 className="text-sm font-semibold text-zinc-100 sm:text-base">
                         {group.title[lang]}
                       </h4>
+                      {group.businessFlow && <BusinessFlow lang={lang} />}
                       <ul className="space-y-2">
                         {group.items.map((item, i) => (
                           <li
                             key={i}
                             className="flex items-start gap-2.5 text-sm leading-relaxed text-zinc-300/90"
                           >
-                            <CheckCircle2 className="mt-1 h-3.5 w-3.5 shrink-0 text-emerald-400/80" />
+                            <span aria-hidden="true" className="mt-[.75em] h-px w-2 shrink-0 bg-zinc-400" />
                             <span>{item[lang]}</span>
                           </li>
                         ))}

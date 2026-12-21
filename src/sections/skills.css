@@ -1,0 +1,56 @@
+.skill-index {
+  container-type: inline-size;
+  background: color-mix(in srgb, var(--color-paper) 91%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.skill-entry {
+  --ink: var(--color-emerald-300);
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 14px 22px;
+  padding: 32px 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.skill-entry[data-domain="backend"] { --ink: var(--color-cyan-300); }
+.skill-entry[data-domain="ops-ai"] { --ink: var(--color-violet-300); }
+.skill-entry[data-domain="education"] { --ink: var(--document-ink, #f8bf73); }
+.skill-entry h3 {
+  font: 700 23px/1.15 var(--font-display);
+  letter-spacing: -.025em;
+  color: var(--color-white);
+}
+.skill-plate {
+  grid-row: span 2;
+  width: 100%;
+  height: auto;
+  color: var(--ink);
+}
+.skill-plate .face { fill: var(--color-paper); }
+.skill-plate .tint { fill: currentColor; fill-opacity: .14; }
+.skill-entry dl, .degree-copy { font-size: 14px; line-height: 1.55; color: var(--color-zinc-200); }
+.skill-entry dl > div {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+}
+.skill-entry dl > div + div { margin-top: 9px; }
+.skill-entry dt {
+  font: 500 12px/1.8 var(--font-mono);
+  color: var(--ink);
+}
+.skill-entry dd { text-wrap: balance; }
+@container (max-width: 540px) {
+  .skill-entry { grid-template-columns: 64px 1fr; align-items: center; padding: 22px 0; gap: 14px; }
+  .skill-entry h3 { font-size: 20px; }
+  .skill-plate { grid-row: auto; }
+  .skill-entry dl, .degree-copy { grid-column: 1 / -1; }
+  .skill-entry dl > div { grid-template-columns: 98px 1fr; gap: 8px; }
+}
+@container (max-width: 340px) {
+  .skill-entry dl > div { grid-template-columns: 1fr; gap: 1px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .plate-lift { transition: transform 180ms ease-out; }
+  .skill-entry:hover .plate-lift { transform: translateY(-4px); }
+}

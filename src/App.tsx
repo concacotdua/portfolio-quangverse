@@ -8,41 +8,30 @@ import { HeroSection } from './sections/HeroSection';
 import { ExperienceSection } from './sections/ExperienceSection';
 
 // Lazy-load heavy 3D WebGL canvas, custom cursor, and below-the-fold sections
-const StoryCanvas = lazy(() =>
-  import('./components/three/StoryCanvas').then((m) => ({ default: m.StoryCanvas }))
-);
 const CustomCursor = lazy(() =>
-  import('./components/bespoke/CustomCursor').then((m) => ({ default: m.CustomCursor }))
+  import('./components/bespoke/CustomCursor').then((m) => ({ default: m.CustomCursor })),
 );
 const ProjectsSection = lazy(() =>
-  import('./sections/ProjectsSection').then((m) => ({ default: m.ProjectsSection }))
+  import('./sections/ProjectsSection').then((m) => ({ default: m.ProjectsSection })),
 );
 const SkillsSection = lazy(() =>
-  import('./sections/SkillsSection').then((m) => ({ default: m.SkillsSection }))
+  import('./sections/SkillsSection').then((m) => ({ default: m.SkillsSection })),
 );
 const FooterSection = lazy(() =>
-  import('./sections/FooterSection').then((m) => ({ default: m.FooterSection }))
+  import('./sections/FooterSection').then((m) => ({ default: m.FooterSection })),
 );
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('vi');
   const [, startTransition] = useTransition();
   const [mountEnhancements, setMountEnhancements] = useState(false);
-  const [backdrop,setBackdrop] = useState(false);
-  useEffect(()=>{
-    const query = matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
-    const sync = () => setBackdrop(query.matches);
-    sync();
-    query.addEventListener('change',sync);
-    return ()=>query.removeEventListener('change',sync);
-  },[]);
   const { activeChapter, scrollTo } = useScrollStory();
 
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  // Defer WebGL StoryCanvas & CustomCursor until after initial hero paint for fast LCP
+  // Defer CustomCursor until after initial hero paint for fast LCP
   useEffect(() => {
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -65,19 +54,15 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#07090e] text-zinc-100">
-        {/* Deferred Fixed 5-Act 3D Scrollytelling Canvas */}
-        {mountEnhancements && backdrop && (
-          <Suspense fallback={null}>
-            <StoryCanvas className="pointer-events-none fixed inset-0 z-0 h-full w-full" />
-          </Suspense>
-        )}
+      <div className="relative min-h-screen bg-paper text-zinc-100">
+        <div
+          id="story-background"
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0"
+        />
 
         {/* Subtle radial vignette to keep editorial copy crisp over 3D */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-[1] bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(7,9,14,0.55)_75%,rgba(7,9,14,0.88)_100%)]"
-        />
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] story-shade" />
 
         {/* Deferred Desktop Custom Magnetic Cursor */}
         {mountEnhancements && (
@@ -87,11 +72,7 @@ export default function App() {
         )}
 
         {/* Fixed Telemetry Chapter HUD */}
-        <ScrollProgressHUD
-          lang={lang}
-          activeChapter={activeChapter}
-          onSelectChapter={scrollTo}
-        />
+        <ScrollProgressHUD lang={lang} activeChapter={activeChapter} onSelectChapter={scrollTo} />
 
         <Navbar
           lang={lang}
@@ -103,13 +84,13 @@ export default function App() {
         <main className="relative z-10">
           <HeroSection lang={lang} onExplore={() => scrollTo('experience')} />
           <div className="journey-copy">
-          <ExperienceSection lang={lang} />
-          <Suspense fallback={<div id="projects" className="min-h-[600px]" />}>
-            <ProjectsSection lang={lang} />
-          </Suspense>
-          <Suspense fallback={<div id="skills" className="min-h-[520px]" />}>
-            <SkillsSection lang={lang} />
-          </Suspense>
+            <ExperienceSection lang={lang} />
+            <Suspense fallback={<div id="projects" className="min-h-[600px]" />}>
+              <ProjectsSection lang={lang} />
+            </Suspense>
+            <Suspense fallback={<div id="skills" className="min-h-[520px]" />}>
+              <SkillsSection lang={lang} />
+            </Suspense>
           </div>
         </main>
 

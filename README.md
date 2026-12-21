@@ -1,5 +1,7 @@
 # Mini Quang
 
+[**Explore the live portfolio →**](https://mini-quang.vercel.app)
+
 **Nguyễn Ngọc Quang** · Product Engineer · Full-stack & AI Systems
 
 A bilingual portfolio you can explore in either direction. Scroll through my work in GIS, commerce and AI systems, or use the chapter navigation to jump straight to a project.

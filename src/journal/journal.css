@@ -172,3 +172,25 @@
     margin-bottom: 30px;
   }
 }
+.journal .prose :is(p, pre, blockquote, li) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.journal .prose pre,
+.journal .prose blockquote {
+  border-left: 2px solid var(--mint);
+  padding: 16px;
+  margin: 1rem 0;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.journal .prose code {
+  font: 0.92em/1.6 var(--font-mono);
+  color: var(--mint);
+}
+.journal .prose ul {
+  list-style: disc;
+  padding-left: 22px;
+}
+.journal :is(h1, h2, p, a, small) {
+  overflow-wrap: anywhere;
+}

@@ -28,15 +28,17 @@ export default function App({
   view = 'home',
   lang = 'vi',
   slug = '',
+  data,
 }: {
   view?: View;
   lang?: Lang;
   slug?: string;
+  data?: import('./journal/model').Published;
 }) {
   if (view === 'journal')
     return (
       <Suspense>
-        <Journal lang={lang} slug={slug} />
+        <Journal lang={lang} slug={slug} data={data} />
       </Suspense>
     );
   if (view !== 'home')

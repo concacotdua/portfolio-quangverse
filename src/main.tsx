@@ -10,9 +10,15 @@ const view = location.pathname.match(/^\/(recruiter|vuatho|igeo|giong)\/?$/)?.[1
   | View
   | undefined;
 const journal = location.pathname.match(/^\/(en\/)?journal(?:\/([a-z0-9-]+))?\/?$/);
+const payload = document.querySelector('#journal-data')?.textContent;
 const app = (
   <StrictMode>
-    <App view={journal ? 'journal' : view} lang={journal?.[1] ? 'en' : 'vi'} slug={journal?.[2]} />
+    <App
+      data={payload ? JSON.parse(payload) : undefined}
+      view={journal ? 'journal' : view}
+      lang={journal?.[1] ? 'en' : 'vi'}
+      slug={journal?.[2]}
+    />
   </StrictMode>
 );
 

@@ -1,0 +1,316 @@
+.studio {
+  --edge: color-mix(in srgb, currentColor 16%, transparent);
+  --ink: var(--color-emerald-300);
+  --surface: color-mix(in srgb, var(--color-paper) 95%, var(--color-zinc-100));
+  background: var(--color-paper);
+  color: var(--color-zinc-100);
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 14px;
+}
+.studio :is(button, a) {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  transition: background-color 0.15s;
+}
+.studio :is(button, a):hover,
+.studio [aria-pressed='true'],
+.studio [aria-current='true'] {
+  background: var(--surface);
+  color: var(--ink);
+}
+.studio button:disabled {
+  cursor: auto;
+  opacity: 0.55;
+}
+.studio button.primary {
+  background: var(--ink);
+  color: var(--color-paper);
+  font-weight: 650;
+}
+.studio button.danger {
+  color: light-dark(#aa2639, #ff9b8f);
+}
+.studio :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.studio :is(input, textarea) {
+  display: block;
+  width: 100%;
+  background: var(--surface);
+  padding: 12px 14px;
+  border-radius: 9px;
+  font: 400 16px/1.6 var(--font-sans);
+  color: var(--color-zinc-100);
+  resize: vertical;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.studio :is(input, textarea):disabled {
+  opacity: 0.65;
+}
+.studio small,
+.studio label,
+.studio [role='status'] {
+  font: 12px/1.6 var(--font-mono);
+  color: var(--ink);
+}
+.studio label {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: var(--color-zinc-400);
+}
+.studio .unlock {
+  width: min(100% - 48px, 380px);
+  margin: 14vh auto;
+  display: grid;
+  gap: 14px;
+}
+.unlock > svg {
+  margin-top: 32px;
+  color: var(--ink);
+}
+.studio h1 {
+  font: 650 clamp(34px, 4vw, 52px) / 1.2 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.studio :is(.actions, .bar, .tools, .switches, .switches > div) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.studio .actions small,
+.studio .bar b,
+.studio .tools button:first-child {
+  margin-right: auto;
+}
+.studio .bar b {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 650 19px var(--font-display);
+}
+.studio .bar svg {
+  color: var(--ink);
+}
+.studio .bar,
+.studio .tools {
+  position: sticky;
+  background: var(--color-paper);
+  z-index: 3;
+  border-bottom: 1px solid var(--edge);
+  top: 0;
+  height: 60px;
+  padding: 0 4vw;
+}
+.studio .tools {
+  top: 60px;
+  padding: 8px 0;
+  height: auto;
+  flex-wrap: wrap;
+}
+.studio .tools [role='status'] {
+  flex: 1;
+  min-width: 70px;
+}
+.studio .desk {
+  max-width: 1260px;
+  margin: auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  align-items: start;
+}
+.studio .shelf {
+  padding: 28px 22px;
+  position: sticky;
+  top: 60px;
+  max-height: calc(100dvh - 60px);
+  overflow: auto;
+  display: grid;
+  gap: 16px;
+}
+.studio .shelf-item {
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+}
+.studio .shelf-item > button {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  justify-content: start;
+  width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.studio .shelf-item small {
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.studio .blank {
+  padding: 18vh 7vw;
+  color: var(--color-zinc-400);
+  line-height: 2;
+}
+.studio .blank h1 {
+  color: var(--color-zinc-100);
+  margin: 14px 0;
+}
+.studio .paper {
+  min-width: 0;
+  border-left: 1px solid var(--edge);
+  padding: 0 clamp(20px, 5vw, 74px) 96px;
+}
+.studio .switches {
+  justify-content: space-between;
+  color: var(--color-zinc-400);
+  font-size: 12px;
+}
+.studio .paper .switches {
+  margin: 22px 0;
+}
+.studio textarea.post-title,
+.studio input.subheading {
+  padding: 0;
+  background: transparent;
+  font: 650 clamp(28px, 3vw, 40px) / 1.2 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.studio input.subheading {
+  font-size: 24px;
+  margin: 10px 0 16px;
+}
+.studio summary {
+  cursor: pointer;
+  color: var(--ink);
+  padding: 16px 0;
+}
+.studio details,
+.studio .paper > section {
+  border-top: 1px solid var(--edge);
+  margin-top: 20px;
+}
+.studio .fields,
+.studio .art,
+.studio .reference {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.studio .fields label {
+  min-width: 0;
+}
+.studio .fields input {
+  min-width: 0;
+}
+.studio .reference {
+  grid-template-columns: 1fr 1.5fr auto;
+  margin-bottom: 10px;
+}
+.studio .art button {
+  display: block;
+  padding: 8px;
+  border: 1px solid var(--edge);
+}
+.studio .art button[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+.studio .art svg {
+  width: 100%;
+}
+.studio .paper > section {
+  padding: 20px 0;
+}
+.studio .writing {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.studio .writing textarea {
+  border-radius: 0;
+  field-sizing: content;
+  min-height: 120px;
+  background: var(--color-paper);
+  padding: 16px;
+  outline-offset: -2px;
+}
+.studio .writing .actions {
+  background: var(--surface);
+}
+.studio .bottom {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--edge);
+  flex-wrap: wrap;
+}
+.studio .proof {
+  width: 100%;
+  padding: 16px 0;
+}
+.studio .proof svg {
+  max-height: 210px;
+}
+@media (max-width: 800px) {
+  .studio .desk {
+    display: block;
+  }
+  .studio .shelf {
+    position: static;
+    max-height: none;
+  }
+  .studio .editing,
+  .studio .blank {
+    display: none;
+  }
+  .studio .paper {
+    border: none;
+    padding-inline: 16px;
+  }
+  .studio .fields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .studio .tools [role='status'] {
+    order: 4;
+    flex-basis: 100%;
+    text-align: right;
+  }
+  .studio .tools button {
+    padding-inline: 8px;
+  }
+  .studio .reference {
+    grid-template-columns: 1fr;
+  }
+  .studio .art {
+    gap: 5px;
+  }
+  .studio .art button {
+    font-size: 11px;
+  }
+}
+.studio .art .plate-0 {
+  color: var(--ink);
+}
+.studio .art .plate-1 {
+  color: var(--color-cyan-300);
+}
+.studio .art .plate-2 {
+  color: var(--document-ink, #f7c17d);
+}
+.studio fieldset:disabled input,
+.studio fieldset:disabled textarea {
+  opacity: 0.8;
+}

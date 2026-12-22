@@ -70,20 +70,45 @@ try {
     await mkdir('dist/' + view, { recursive: true });
     await writeFile('dist/' + view + '/index.html', doc);
   }
-  await publishJournal({
-    html,
-    manifest,
-    index: await loadIndex(),
-    views: Object.keys(views),
-    render: async (props) => {
-      const result = await prerender(createElement(App, props), {
-        onError(error) {
-          throw error;
-        },
-      });
-      return new Response(result.prelude).text();
+  const outDir = resolve('journal-runtime');
+  const { build: bundle } = await import('esbuild');
+  await mkdir(outDir, { recursive: true });
+  await bundle({
+    entryPoints: ['src/journal/runtime.tsx'],
+    outfile: outDir + '/entry.mjs',
+    platform: 'node',
+    format: 'esm',
+    bundle: true,
+    jsx: 'automatic',
+    loader: { '.css': 'empty' },
+    minify: true,
+    define: { 'process.env.NODE_ENV': '"production"' },
+    banner: {
+      js: "import {createRequire} from 'node:module';const require=createRequire(import.meta.url);",
     },
   });
+  const { seed } = await import(pathToFileURL(resolve(outDir, 'entry.mjs')));
+  await writeFile(outDir + '/seed.json', JSON.stringify(seed));
+  await writeFile(
+    outDir + '/shell.json',
+    JSON.stringify({ html, manifest, views: Object.keys(views) }),
+  );
+  if (process.env.VERCEL) await rm('dist/sitemap.xml', { force: true });
+  else
+    await publishJournal({
+      html,
+      manifest,
+      index: await loadIndex(),
+      views: Object.keys(views),
+      render: async (props) => {
+        const result = await prerender(createElement(App, props), {
+          onError(error) {
+            throw error;
+          },
+        });
+        return new Response(result.prelude).text();
+      },
+    });
 } finally {
   await rm(dir, { recursive: true, force: true });
 }

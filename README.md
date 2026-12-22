@@ -83,3 +83,11 @@ The production build collects licenses from bundled dependencies and adds notice
 No credentials are required. Keep the function anonymous. It excludes private and internal repositories, rechecks PR repository visibility, and omits raw events, branches, commit text, PR titles and email addresses.
 
 Run `node --test scripts/github-public.test.mjs` for the privacy checks. After building, run `node scripts/check-footprint.mjs` with Chromium installed to verify the live feed.
+
+## Journal publishing
+
+Production renders the journal, RSS feeds and sitemap from a private Vercel Blob store. Only published revisions are passed to the public renderer. The initial articles seed an empty store on first save. Back up the private store separately from the source repository.
+
+The authoring API needs production-only BLOB_READ_WRITE_TOKEN and JOURNAL_PASSWORD_HASH. Use a high-entropy random password and configure its SHA-256 digest as a sensitive server variable. The authoring origin is restricted to the production hostname. No development backdoor is included. Sessions expire after four hours and a new login replaces the previous session.
+
+Run `npm run build` then `node scripts/test-studio.mjs` to exercise the editor with isolated data. Never commit an export containing drafts or credentials.

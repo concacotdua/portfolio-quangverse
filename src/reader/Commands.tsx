@@ -1,4 +1,5 @@
-import { posts, journalPath } from '../journal/index';
+import { usePosts } from '../journal/usePosts';
+import { journalPath } from '../journal/index';
 import { useEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { PROFILE, type Lang } from '../data/profile';
@@ -20,6 +21,7 @@ export default function Commands({
   close: () => void;
   navigate: (i: number | string) => void;
 }) {
+  const posts = usePosts(lang);
   const modal = useRef<HTMLDialogElement>(null);
   const [query, search] = useState('');
   const [index, select] = useState(0);

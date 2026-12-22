@@ -2,21 +2,33 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const origin = 'https://mini-quang.vercel.app';
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
-export async function publishJournal({ html, manifest, index, render, views }) {
-  const { posts, journalPath, intro } = index;
+export async function publishJournal({ html, manifest, index, render, views, request }) {
+  const { posts: all, journalPath, intro } = index;
   const urls = ['/', ...views.map((v) => '/' + v + '/')];
-  const styles = manifest['src/journal/Journal.tsx'].css
-    .map((file) => '<link rel="stylesheet" href="/' + file + '">')
+  const styles = Object.values(manifest)
+    .find((m) => m.name === 'Journal')
+    .css.map((file) => '<link rel="stylesheet" href="/' + file + '">')
     .join('');
   const author = { '@type': 'Person', name: 'Nguyễn Ngọc Quang', url: origin + '/' };
   for (const lang of ['vi', 'en']) {
+    const posts = all.filter((p) => p[lang].title);
     for (const post of [null, ...posts]) {
       const path = journalPath(lang, post?.slug);
-      const canonical = origin + path;
       urls.push(path);
+      if (request && request !== path) continue;
+      const canonical = origin + path;
+
       const title = post?.[lang].title ?? 'Engineering Journal';
       const description = post?.[lang].summary ?? intro[lang];
-      const image = origin + '/covers/' + (post?.slug ?? 'journal') + '-' + lang + '.png';
+      const image =
+        origin +
+        '/covers/' +
+        (['giong-fast-gzip', 'reversible-scroll', 'public-github-feed'].includes(post?.slug)
+          ? post.slug
+          : 'journal') +
+        '-' +
+        lang +
+        '.png';
       const data = {
         '@context': 'https://schema.org',
         '@type': post ? 'BlogPosting' : 'CollectionPage',
@@ -42,6 +54,7 @@ export async function publishJournal({ html, manifest, index, render, views }) {
             }),
       };
       const links = ['vi', 'en', 'x-default']
+        .filter((l) => l !== 'en' || !post || post.en.title)
         .map(
           (l) =>
             '<link rel="alternate" hreflang="' +
@@ -83,7 +96,7 @@ export async function publishJournal({ html, manifest, index, render, views }) {
       assert(
         body.includes('<h1') &&
           body.includes('Engineering Journal') &&
-          !body.includes('story-background'),
+          !body.includes('id="story-background"'),
       );
       const doc = html
         .replace('<html lang="vi"', '<html lang="' + lang + '"')
@@ -97,6 +110,7 @@ export async function publishJournal({ html, manifest, index, render, views }) {
           doc.includes('<script type="module"') &&
           !doc.includes('quang-poster.webp'),
       );
+      if (request) return doc;
       await mkdir('dist' + path, { recursive: true });
       await writeFile('dist' + path + 'index.html', doc);
     }
@@ -116,24 +130,24 @@ export async function publishJournal({ html, manifest, index, render, views }) {
         '</description></item>'
       );
     });
-    await writeFile(
-      'dist' + journalPath(lang) + 'feed.xml',
+    const feed =
       '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Engineering Journal · Nguyễn Ngọc Quang</title><language>' +
-        lang +
-        '</language><link>' +
-        origin +
-        journalPath(lang) +
-        '</link><description>' +
-        escape(intro[lang]) +
-        '</description>' +
-        items.join('') +
-        '</channel></rss>',
-    );
+      lang +
+      '</language><link>' +
+      origin +
+      journalPath(lang) +
+      '</link><description>' +
+      escape(intro[lang]) +
+      '</description>' +
+      items.join('') +
+      '</channel></rss>';
+    if (request === journalPath(lang) + 'feed.xml') return feed;
+    if (!request) await writeFile('dist' + journalPath(lang) + 'feed.xml', feed);
   }
-  await writeFile(
-    'dist/sitemap.xml',
+  const map =
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-      urls.map((path) => '<url><loc>' + origin + path + '</loc></url>').join('\n') +
-      '\n</urlset>\n',
-  );
+    urls.map((path) => '<url><loc>' + origin + path + '</loc></url>').join('\n') +
+    '\n</urlset>\n';
+  if (request) return request === '/sitemap.xml' ? map : null;
+  await writeFile('dist/sitemap.xml', map);
 }

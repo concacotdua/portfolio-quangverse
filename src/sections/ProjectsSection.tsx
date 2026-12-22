@@ -1,4 +1,5 @@
-import { posts, journalPath } from '../journal/index';
+import { usePosts } from '../journal/usePosts';
+import { journalPath } from '../journal/index';
 import { Footprint } from '../components/bespoke/Footprint';
 import { StudyLink } from '../reader/StudyLink';
 import { Reveal } from '../components/bespoke/Reveal';
@@ -12,6 +13,7 @@ interface ProjectsSectionProps {
 }
 
 export function ProjectsSection({ lang }: ProjectsSectionProps) {
+  const posts = usePosts(lang);
   const giongProject = PROFILE.projects.find((p) => p.hasBenchmark);
   const otherProjects = PROFILE.projects.filter((p) => !p.hasBenchmark);
 

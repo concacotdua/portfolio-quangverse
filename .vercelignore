@@ -8,3 +8,5 @@ public/avatar.jpg
 .env*
 
 docs/gallery
+
+journal-runtime

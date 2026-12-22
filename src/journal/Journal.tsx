@@ -1,83 +1,15 @@
-import { useState } from 'react';
+import { Plate } from './Plate';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import type { Lang } from '../data/profile';
 import { Navbar } from '../sections/Navbar';
 import { url } from '../reader/routes';
-import { posts, intro, journalPath, type Post } from './index';
+import { posts as initial, intro, journalPath } from './index';
 import { essays } from './essays';
+import type { PublicIndex as Post, Published } from './model';
+import { Blocks } from './Body';
 import './journal.css';
+const Studio = lazy(() => import('./Studio'));
 
-function Plate({ id }: { id: number }) {
-  return (
-    <svg
-      className={'plate plate-' + id}
-      viewBox="0 0 360 190"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
-    >
-      <path d="M18 25v-9h9m306 0h9v9M18 165v9h9m306 0h9v-9" opacity=".6" />
-      {Array.from({ length: 19 }, (_, i) => (
-        <path key={i} opacity=".18" strokeDasharray="1.5 8" d={'M' + (36 + i * 16) + ' 20v150'} />
-      ))}
-      {id === 0 ? (
-        Array.from({ length: 19 }, (_, i) => (
-          <path
-            key={i}
-            strokeWidth={i === 9 ? 3 : 1.25}
-            opacity={0.6 + 0.4 * Math.cos(i)}
-            d={
-              'M38 ' +
-              (32 + i * 7) +
-              ' H96 C176 ' +
-              (32 + i * 7) +
-              ' 154 ' +
-              (75 + i * 2.2) +
-              ' 233 ' +
-              (75 + i * 2.2) +
-              ' H322'
-            }
-          />
-        ))
-      ) : id === 1 ? (
-        <>
-          {Array.from({ length: 15 }, (_, i) => (
-            <rect
-              key={i}
-              x="-16"
-              y="-16"
-              width="32"
-              height="32"
-              rx="6"
-              transform={
-                'translate(' +
-                (51 + i * 18.3) +
-                ' ' +
-                (133 - 81 * Math.sin((i * Math.PI) / 14)) +
-                ') rotate(' +
-                (i * 7 - 49) +
-                ')'
-              }
-              opacity={i === 7 ? 1 : 0.48}
-              strokeWidth={i === 7 ? 3 : 1.3}
-            />
-          ))}
-          <path d="M49 96V62h40M49 62l30 28M310 96V62h-40m40 0-30 28" />
-        </>
-      ) : (
-        <>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <path key={i} d={'M38 ' + (43 + i * 26) + 'h87l37 ' + (26 - i * 13)} />
-          ))}
-          <path d="M162 41l38 18v64l-38 20zM174 49v86M186 54v76M201 91h56q12 0 12-15V51h43M201 91h111M201 91h37q12 0 12 15v30h62" />
-          {[51, 91, 136].map((y) => (
-            <circle key={y} cx="316" cy={y} r="5" />
-          ))}
-        </>
-      )}
-    </svg>
-  );
-}
 function Experiment({ id, vi }: { id: number; vi: boolean }) {
   const [value, set] = useState([16384, 23, 1][id]);
   const labels = vi
@@ -130,14 +62,12 @@ function Experiment({ id, vi }: { id: number; vi: boolean }) {
   );
 }
 function PostLink({ post, lang }: { post: Post; lang: Lang }) {
-  const n = posts.indexOf(post);
+  const n = post.art;
   return (
     <a className="post-link" href={journalPath(lang, post.slug)}>
       <Plate id={n} />
       <div>
-        <small>
-          0{n + 1} / {post.topic}
-        </small>
+        <small>{post.topic}</small>
         <h2>
           {post[lang].title} <span aria-hidden>↗</span>
         </h2>
@@ -146,11 +76,57 @@ function PostLink({ post, lang }: { post: Post; lang: Lang }) {
     </a>
   );
 }
-export default function Journal({ lang, slug }: { lang: Lang; slug: string }) {
+export default function Journal({
+  lang,
+  slug,
+  data,
+}: {
+  lang: Lang;
+  slug: string;
+  data?: Published;
+}) {
+  const posts: Post[] = data?.posts ?? initial.map((p, art) => ({ ...p, art }));
   const post = posts.find((p) => p.slug === slug);
   const vi = lang === 'vi';
   const id = post ? posts.indexOf(post) : -1;
-  const body = post && essays[post.slug];
+  const demo = initial.findIndex((p) => p.slug === slug);
+  const body = data?.article
+    ? { vi: data.article.vi.sections, en: data.article.en.sections, refs: data.article.refs }
+    : !data && demo >= 0
+      ? essays[initial[demo].slug]
+      : undefined;
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.code === 'KeyE') {
+        e.preventDefault();
+        setOpen(true);
+      }
+    };
+    let taps: number[] = [];
+    const tap = (e: MouseEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest('.journal h1')) return;
+      taps = taps.filter((t) => Date.now() - t < 2600);
+      taps.push(Date.now());
+      if (taps.length === 5) {
+        window.getSelection()?.removeAllRanges();
+        setOpen(true);
+        taps = [];
+      }
+    };
+    window.addEventListener('keydown', shortcut);
+    window.addEventListener('click', tap);
+    return () => {
+      window.removeEventListener('keydown', shortcut);
+      window.removeEventListener('click', tap);
+    };
+  }, []);
+  if (open)
+    return (
+      <Suspense fallback={<p className="p-8">Đang mở trình biên tập…</p>}>
+        <Studio slug={slug} close={() => setOpen(false)} />
+      </Suspense>
+    );
   const home = url('home', lang);
   function navigate(target: string | number) {
     location.assign(
@@ -168,7 +144,7 @@ export default function Journal({ lang, slug }: { lang: Lang; slug: string }) {
         view="journal"
         activeChapter={-1}
         onNavigate={navigate}
-        onLangChange={(l) => location.assign(journalPath(l, slug))}
+        onLangChange={(l) => location.assign(journalPath(l, post?.[l].title ? slug : undefined))}
       />
       <main className="journal">
         {post && body ? (
@@ -185,7 +161,7 @@ export default function Journal({ lang, slug }: { lang: Lang; slug: string }) {
                   <time dateTime={post.date}>{post.date.split('-').reverse().join('.')}</time>
                 </p>
               </div>
-              <Plate id={id} />
+              <Plate id={post.art} />
             </div>
             <div className="columns">
               <nav aria-label={vi ? 'Mục lục' : 'Contents'}>
@@ -197,26 +173,30 @@ export default function Journal({ lang, slug }: { lang: Lang; slug: string }) {
                 ))}
               </nav>
               <div className="prose">
-                {body[lang].map(([title, a, b], i) => (
-                  <section key={i} id={'part-' + (i + 1)}>
-                    <h2>{title}</h2>
-                    <p>{a}</p>
-                    <p>{b}</p>
-                    {i === 1 && <Experiment vi={vi} id={id} />}
-                  </section>
-                ))}
-                <small>{vi ? 'Mã nguồn & số liệu' : 'Code & evidence'}</small>
-                <div className="sources">
-                  {body.refs.map(([name, href]) => (
-                    <a key={href} href={href}>
-                      {name} ↗
-                    </a>
-                  ))}
-                </div>
+                <Blocks
+                  sections={body[lang]}
+                  demo={demo >= 0 ? <Experiment vi={vi} id={demo} /> : null}
+                />
+                {body.refs.length > 0 && (
+                  <>
+                    <small>{vi ? 'Mã nguồn & số liệu' : 'Code & evidence'}</small>
+                    <div className="sources">
+                      {body.refs.map(([name, href]) => (
+                        <a key={href} href={href}>
+                          {name} ↗
+                        </a>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
-            <small>{vi ? 'Đọc tiếp' : 'Read next'}</small>
-            <PostLink post={posts[(id + 1) % posts.length]} lang={lang} />
+            {posts.length > 1 && (
+              <>
+                <small>{vi ? 'Đọc tiếp' : 'Read next'}</small>
+                <PostLink post={posts[(id + 1) % posts.length]} lang={lang} />
+              </>
+            )}
           </article>
         ) : (
           <>

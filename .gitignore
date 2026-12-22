@@ -12,3 +12,5 @@ design/*
 !design/check-journey.ts
 !design/journey-preview.jpg
 /public/basis/
+
+journal-runtime/

@@ -20,7 +20,18 @@ const FooterSection = lazy(() =>
   import('./sections/FooterSection').then((m) => ({ default: m.FooterSection })),
 );
 
-export default function App() {
+import type { View } from './reader/routes';
+const Reader = lazy(() => import('./reader/Reader'));
+export default function App({ view = 'home' }: { view?: View }) {
+  if (view !== 'home')
+    return (
+      <Suspense>
+        <Reader view={view} />
+      </Suspense>
+    );
+  return <Story />;
+}
+function Story() {
   const [lang, setLang] = useState<Lang>('vi');
   const [, startTransition] = useTransition();
   const [mountEnhancements, setMountEnhancements] = useState(false);
@@ -46,6 +57,9 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('lang') === 'en') setLang('en');
+  }, []);
   const handleLangChange = (nextLang: Lang) => {
     startTransition(() => {
       setLang(nextLang);

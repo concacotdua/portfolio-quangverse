@@ -5,9 +5,13 @@ import './index.css';
 import App from './App';
 
 const root = document.getElementById('root')!;
+import type { View } from './reader/routes';
+const view = location.pathname.match(/^\/(recruiter|vuatho|igeo|giong)\/?$/)?.[1] as
+  | View
+  | undefined;
 const app = (
   <StrictMode>
-    <App />
+    <App view={view} />
   </StrictMode>
 );
 

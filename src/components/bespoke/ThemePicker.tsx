@@ -9,6 +9,21 @@ const choices = [
 ] as const;
 type Mode = (typeof choices)[number]['id'];
 
+export function applyTheme(value: Mode) {
+  const root = document.documentElement;
+  root.dataset.preference = value;
+  root.dataset.theme =
+    value === 'system'
+      ? matchMedia('(prefers-color-scheme: light)').matches
+        ? 'light'
+        : 'dark'
+      : value;
+  try {
+    localStorage.setItem('mq-theme', value);
+  } catch {
+    /* Private browsing may block persistence. */
+  }
+}
 export function ThemePicker({ lang }: { lang: Lang }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>('system');
@@ -22,10 +37,17 @@ export function ThemePicker({ lang }: { lang: Lang }) {
       if (root.dataset.preference === 'system')
         root.dataset.theme = system.matches ? 'light' : 'dark';
     };
-    setMode(choices.find((c) => c.id === root.dataset.preference)?.id ?? 'system');
+    const sync = () =>
+      setMode(choices.find((c) => c.id === root.dataset.preference)?.id ?? 'system');
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ['data-preference'] });
     update();
     system.addEventListener('change', update);
-    return () => system.removeEventListener('change', update);
+    return () => {
+      observer.disconnect();
+      system.removeEventListener('change', update);
+    };
   }, []);
   useEffect(() => {
     if (!open) return;
@@ -44,19 +66,7 @@ export function ThemePicker({ lang }: { lang: Lang }) {
     trigger.current?.focus();
   }
   function choose(value: Mode) {
-    const root = document.documentElement;
-    root.dataset.preference = value;
-    root.dataset.theme =
-      value === 'system'
-        ? matchMedia('(prefers-color-scheme: light)').matches
-          ? 'light'
-          : 'dark'
-        : value;
-    try {
-      localStorage.setItem('mq-theme', value);
-    } catch {
-      /* Private browsing may block persistence. */
-    }
+    applyTheme(value);
     setMode(value);
     close();
   }

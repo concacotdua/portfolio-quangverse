@@ -3,7 +3,7 @@ process.env.NODE_ENV = 'production';
 const { createElement, StrictMode } = await import('react');
 const { prerender } = await import('react-dom/static');
 import { build } from 'vite';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
@@ -41,6 +41,33 @@ try {
     'dist/index.html',
     html.replace('<div id="root"></div>', () => '<div id="root">' + markup + '</div>'),
   );
+  // Ship readable case studies even before hydration, without requesting the 3D poster.
+  const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'));
+  const reader = manifest['src/reader/Reader.tsx'];
+  const styles = (reader.css ?? [])
+    .map((file) => '<link rel="stylesheet" href="/' + file + '">')
+    .join('');
+  for (const [view, title] of Object.entries({
+    recruiter: 'Hồ sơ nhanh',
+    vuatho: 'Vua Thợ Business',
+    igeo: 'IGEO · Web GIS',
+    giong: 'Gióng Runtime',
+  })) {
+    const result = await prerender(createElement(App, { view }), {
+      onError(error) {
+        throw error;
+      },
+    });
+    const body = await new Response(result.prelude).text();
+    assert(body.includes('<h1') && !body.includes('story-background'));
+    const doc = html
+      .replace(/<title>.*?<\/title>/, '<title>' + title + ' · Nguyễn Ngọc Quang</title>')
+      .replaceAll('https://mini-quang.vercel.app/"', 'https://mini-quang.vercel.app/' + view + '/"')
+      .replace(/<link rel="preload" as="image"[^>]+>/, styles)
+      .replace('<div id="root"></div>', () => '<div id="root">' + body + '</div>');
+    await mkdir('dist/' + view, { recursive: true });
+    await writeFile('dist/' + view + '/index.html', doc);
+  }
 } finally {
   await rm(dir, { recursive: true, force: true });
 }

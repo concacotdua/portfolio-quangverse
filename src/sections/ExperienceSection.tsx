@@ -1,3 +1,4 @@
+import { StudyLink } from '../reader/StudyLink';
 import { Reveal } from '../components/bespoke/Reveal';
 import { Briefcase } from 'lucide-react';
 import { BusinessFlow } from '../components/bespoke/BusinessFlow';
@@ -101,6 +102,7 @@ export function ExperienceSection({ lang }: ExperienceSectionProps) {
                     </div>
                   ))}
                 </div>
+                <StudyLink lang={lang} study={exp.id === 'vuatho' ? 'vuatho' : 'igeo'} />
               </SpotlightCard>
             </Reveal>
           ))}

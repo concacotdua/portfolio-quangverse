@@ -1,3 +1,4 @@
+import { StudyLink } from '../reader/StudyLink';
 import { Reveal } from '../components/bespoke/Reveal';
 import { ArrowUpRight, Cpu, GitPullRequest } from 'lucide-react';
 import { PROFILE, type Lang } from '../data/profile';
@@ -96,6 +97,7 @@ export function ProjectsSection({ lang }: ProjectsSectionProps) {
                 </div>
 
                 <div className="min-w-0">
+                  <StudyLink lang={lang} study="giong" />
                   <BenchmarkVisualizer lang={lang} />
                 </div>
               </div>

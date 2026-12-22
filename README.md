@@ -2,7 +2,7 @@
 
 **Product Engineer · Full-stack development & AI automation**
 
-[View portfolio](https://mini-quang.vercel.app/) · [Work experience](https://mini-quang.vercel.app/#experience) · [Selected projects](https://mini-quang.vercel.app/#projects) · [Contact](https://mini-quang.vercel.app/#contact)
+[View portfolio](https://mini-quang.vercel.app/) · [Recruiter view](https://mini-quang.vercel.app/recruiter/?lang=en) · [Work experience](https://mini-quang.vercel.app/#experience) · [Selected projects](https://mini-quang.vercel.app/#projects) · [Contact](https://mini-quang.vercel.app/#contact)
 
 I build web products for people who manage field services, online stores and geographic data. This repository powers my portfolio in Vietnamese and English.
 
@@ -14,6 +14,8 @@ I build web products for people who manage field services, online stores and geo
 - **IGEO** — I turned paper maps into searchable digital layers and delivered the Web GIS application from the React interface through the Node.js API, PostgreSQL database and production deployment.
 - **[Gióng Runtime · PR #500](https://github.com/giong-run/Giong/pull/500)** — I added an opt-in gzip path for small HTTP responses. On a 5,000-byte HTML sample, median compression CPU time fell from 17 µs to 7 µs on AMD64.
 - **Director Studio · Personal project** — I built tools for AI-assisted video production that stream job progress to the browser and coordinate GPU access across render jobs.
+
+Use **⌘ K** or **Ctrl K** to jump to a case study, download a CV or change the theme. The [B2B](https://mini-quang.vercel.app/vuatho/?lang=en), [GIS](https://mini-quang.vercel.app/igeo/?lang=en) and [Rust](https://mini-quang.vercel.app/giong/?lang=en) pages include interactive architecture diagrams and load without WebGL.
 
 ## How I built the site
 

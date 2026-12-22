@@ -4,7 +4,21 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), notices()],
+  plugins: [
+    {
+      name: 'reader-dev',
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          if (/^\/(recruiter|vuatho|igeo|giong)\/?(\?|$)/.test(req.url || ''))
+            req.url = '/index.html';
+          next();
+        });
+      },
+    },
+    react(),
+    tailwindcss(),
+    notices(),
+  ],
   server: {
     port: 5173,
   },

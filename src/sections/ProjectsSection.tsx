@@ -1,4 +1,5 @@
-import {Footprint} from '../components/bespoke/Footprint'
+import { posts, journalPath } from '../journal/index';
+import { Footprint } from '../components/bespoke/Footprint';
 import { StudyLink } from '../reader/StudyLink';
 import { Reveal } from '../components/bespoke/Reveal';
 import { ArrowUpRight, Cpu, GitPullRequest } from 'lucide-react';
@@ -164,7 +165,25 @@ export function ProjectsSection({ lang }: ProjectsSectionProps) {
             </Reveal>
           ))}
         </div>
-        <Footprint lang={lang}/>
+        <Footprint lang={lang} />
+        <div className="mt-16 bg-paper/95">
+          <a
+            href={journalPath(lang)}
+            className="flex items-center justify-between border-b border-white/15 pb-4 font-display text-2xl font-bold"
+          >
+            Engineering Journal <span className="text-emerald-300">↗</span>
+          </a>
+          {posts.map((p, i) => (
+            <a
+              key={p.slug}
+              href={journalPath(lang, p.slug)}
+              className="flex items-baseline gap-4 border-b border-white/10 py-4 text-zinc-200 hover:text-emerald-300"
+            >
+              <span className="font-mono text-xs text-emerald-300">0{i + 1}</span>
+              {p[lang].title}
+            </a>
+          ))}
+        </div>
       </div>
     </section>
   );

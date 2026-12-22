@@ -1,3 +1,4 @@
+import { posts, journalPath } from '../journal/index';
 import { useEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { PROFILE, type Lang } from '../data/profile';
@@ -83,6 +84,12 @@ export default function Commands({
       tag: 'Public',
       run: () => navigate('github'),
     },
+    { title: 'Engineering Journal', tag: vi ? 'Bài viết' : 'Articles', href: journalPath(lang) },
+    ...posts.map((post) => ({
+      title: post[lang].title,
+      tag: post.topic,
+      href: journalPath(lang, post.slug),
+    })),
     { title: 'GitHub', tag: '↗', href: PROFILE.github },
   ];
   const results = actions.filter((a) => fold(a.title + ' ' + a.tag).includes(fold(query)));

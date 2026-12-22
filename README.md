@@ -17,6 +17,12 @@ I build web products for people who manage field services, online stores and geo
 
 Use **⌘ K** or **Ctrl K** to jump to a case study, download a CV or change the theme. The [B2B](https://mini-quang.vercel.app/vuatho/?lang=en), [GIS](https://mini-quang.vercel.app/igeo/?lang=en) and [Rust](https://mini-quang.vercel.app/giong/?lang=en) pages include interactive architecture diagrams and load without WebGL.
 
+## Engineering Journal
+
+[English](https://mini-quang.vercel.app/en/journal/) · [Tiếng Việt](https://mini-quang.vercel.app/journal/) · [RSS](https://mini-quang.vercel.app/en/journal/feed.xml)
+
+Each article pairs a small interactive example with public source links. Run `node scripts/check-journal.mjs` after building to verify the localized pages, metadata and interactive controls. To regenerate social cards, run the check with `COVERS=1` before rebuilding.
+
 ## How I built the site
 
 React and TypeScript render the bilingual [portfolio content](src/data/profile.ts). Vite [prerenders the page](scripts/prerender.mjs) so visitors can read it while the 3D assets load. The [interactive benchmark](src/components/bespoke/BenchmarkVisualizer.tsx) lets readers compare latency and throughput for the Gióng contribution.

@@ -14,7 +14,10 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use('/api/footprint', footprint);
         server.middlewares.use((req, _res, next) => {
-          if (/^\/(recruiter|vuatho|igeo|giong)\/?(\?|$)/.test(req.url || ''))
+          if (
+            /^\/(?:en\/)?journal(?:\/[a-z0-9-]+)?\/?(\?|$)/.test(req.url || '') ||
+            /^\/(recruiter|vuatho|igeo|giong)\/?(\?|$)/.test(req.url || '')
+          )
             req.url = '/index.html';
           next();
         });

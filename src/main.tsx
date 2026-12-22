@@ -9,9 +9,10 @@ import type { View } from './reader/routes';
 const view = location.pathname.match(/^\/(recruiter|vuatho|igeo|giong)\/?$/)?.[1] as
   | View
   | undefined;
+const journal = location.pathname.match(/^\/(en\/)?journal(?:\/([a-z0-9-]+))?\/?$/);
 const app = (
   <StrictMode>
-    <App view={view} />
+    <App view={journal ? 'journal' : view} lang={journal?.[1] ? 'en' : 'vi'} slug={journal?.[2]} />
   </StrictMode>
 );
 

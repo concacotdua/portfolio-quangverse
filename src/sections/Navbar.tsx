@@ -1,6 +1,6 @@
 import { ThemePicker } from '../components/bespoke/ThemePicker';
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { type View } from '../reader/routes';
+import { url, type View } from '../reader/routes';
 const Commands = lazy(() => import('../reader/Commands'));
 import { Search, Github } from 'lucide-react';
 import { PROFILE, type Lang } from '../data/profile';
@@ -43,7 +43,7 @@ export function Navbar({
     <header className="fixed top-0 inset-x-0 z-50 border-b border-white/[0.06] bg-paper/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-2 min-[360px]:px-4 sm:px-6 lg:px-8">
         <a
-          href="#top"
+          href={view === 'journal' ? url('home', lang) : '#top'}
           onClick={(e) => {
             e.preventDefault();
             onNavigate(0);
@@ -73,7 +73,7 @@ export function Navbar({
             return (
               <a
                 key={link.id}
-                href={`#${link.id}`}
+                href={view === 'journal' ? url('home', lang) + '#' + link.id : '#' + link.id}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate(link.chapterIndex);
@@ -97,6 +97,13 @@ export function Navbar({
               </a>
             );
           })}
+          <a
+            className="px-2 py-2 text-sm text-zinc-300 hover:text-emerald-300 aria-current:text-emerald-300"
+            href={url('journal', lang)}
+            aria-current={view === 'journal' ? 'true' : undefined}
+          >
+            Journal
+          </a>
         </nav>
 
         <div className="flex items-center gap-0.5 min-[360px]:gap-1.5 sm:gap-2.5">

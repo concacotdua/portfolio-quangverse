@@ -22,7 +22,23 @@ const FooterSection = lazy(() =>
 
 import type { View } from './reader/routes';
 const Reader = lazy(() => import('./reader/Reader'));
-export default function App({ view = 'home' }: { view?: View }) {
+const Journal = lazy(() => import('./journal/Journal'));
+export const loadIndex = () => import('./journal/index');
+export default function App({
+  view = 'home',
+  lang = 'vi',
+  slug = '',
+}: {
+  view?: View;
+  lang?: Lang;
+  slug?: string;
+}) {
+  if (view === 'journal')
+    return (
+      <Suspense>
+        <Journal lang={lang} slug={slug} />
+      </Suspense>
+    );
   if (view !== 'home')
     return (
       <Suspense>

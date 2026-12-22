@@ -1,3 +1,4 @@
+import { publishJournal } from './journal.mjs';
 // Match Vite's production JSX runtime when loading external React modules.
 process.env.NODE_ENV = 'production';
 const { createElement, StrictMode } = await import('react');
@@ -19,7 +20,7 @@ try {
     build: { ssr: 'src/App.tsx', outDir: dir, minify: false },
   });
   const entry = result.output.find((c) => c.isEntry);
-  const { default: App } = await import(pathToFileURL(resolve(dir, entry.fileName)));
+  const { default: App, loadIndex } = await import(pathToFileURL(resolve(dir, entry.fileName)));
   const { prelude } = await prerender(createElement(StrictMode, null, createElement(App)), {
     onError(error) {
       throw error;
@@ -47,12 +48,13 @@ try {
   const styles = (reader.css ?? [])
     .map((file) => '<link rel="stylesheet" href="/' + file + '">')
     .join('');
-  for (const [view, title] of Object.entries({
+  const views = {
     recruiter: 'Hồ sơ nhanh',
     vuatho: 'Vua Thợ Business',
     igeo: 'IGEO · Web GIS',
     giong: 'Gióng Runtime',
-  })) {
+  };
+  for (const [view, title] of Object.entries(views)) {
     const result = await prerender(createElement(App, { view }), {
       onError(error) {
         throw error;
@@ -68,6 +70,20 @@ try {
     await mkdir('dist/' + view, { recursive: true });
     await writeFile('dist/' + view + '/index.html', doc);
   }
+  await publishJournal({
+    html,
+    manifest,
+    index: await loadIndex(),
+    views: Object.keys(views),
+    render: async (props) => {
+      const result = await prerender(createElement(App, props), {
+        onError(error) {
+          throw error;
+        },
+      });
+      return new Response(result.prelude).text();
+    },
+  });
 } finally {
   await rm(dir, { recursive: true, force: true });
 }

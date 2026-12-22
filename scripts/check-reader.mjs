@@ -83,9 +83,12 @@ try {
       await p.keyboard.press('ArrowDown');
       const [download] = await Promise.all([p.waitForEvent('download'), p.keyboard.press('Enter')]);
       assert.equal(download.suggestedFilename(), 'Quang-Nguyen-EN.pdf');
-      await p.locator('header a[href="/recruiter/"]').click();
+      assert.equal(await p.locator('header a[href="/recruiter/"]').count(), 0);
+      await p.keyboard.press('Control+k');
+      await p.getByRole('combobox').fill('ho so nhanh');
+      await p.keyboard.press('Enter');
       await p.waitForURL('**/recruiter/');
-      await p.locator('header a[href="/"]').click();
+      await p.locator('header a[href="#top"]').click();
       await p.waitForSelector('#experience');
     }
     assert.deepEqual(errors, []);

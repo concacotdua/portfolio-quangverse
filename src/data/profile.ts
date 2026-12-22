@@ -220,8 +220,8 @@ export const PROFILE = {
         en: 'Gióng — Rust Async Runtime (io_uring)',
       },
       badge: {
-        vi: 'Mã nguồn mở · PR #500 Merged',
-        en: 'Open Source · PR #500 Merged',
+        vi: 'Mã nguồn mở · #429 → #500',
+        en: 'Open source · #429 → #500',
       },
       period: { vi: '11/2026', en: 'Nov 2026' },
       repoUrl: 'https://github.com/giong-run/Giong/pull/500',

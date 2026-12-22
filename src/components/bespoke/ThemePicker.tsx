@@ -87,10 +87,10 @@ export function ThemePicker({ lang }: { lang: Lang }) {
         aria-expanded={open}
         aria-controls="theme-options"
         onClick={() => setOpen((v) => !v)}
-        className="theme-trigger grid size-9 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/[0.03] text-zinc-200 hover:border-emerald-400/60 hover:text-emerald-300"
+        className="theme-trigger grid size-10 cursor-pointer place-items-center rounded-full text-zinc-200 hover:bg-emerald-500/10 hover:text-emerald-300"
       >
-        <Sun size={17} aria-hidden="true" />
-        <Moon size={17} aria-hidden="true" />
+        <Sun size={19} aria-hidden="true" />
+        <Moon size={19} aria-hidden="true" />
       </button>
       <div
         hidden={!open}

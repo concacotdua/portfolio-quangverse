@@ -69,3 +69,11 @@ Original source code is available under [MIT](LICENSE). Portfolio copy, identity
 [Privacy policy](https://mini-quang.vercel.app/privacy.html) · [Third-party notices](https://mini-quang.vercel.app/third-party-notices.txt)
 
 The production build collects licenses from bundled dependencies and adds notices for fonts, icons and embedded decoders. Keep these notices with redistributed components.
+
+## Public GitHub activity
+
+[Activity](https://mini-quang.vercel.app/#github) loads near the projects section. The server queries GitHub anonymously for recently pushed public repositories, merged pull requests and public release events. This is a recent sample, not a complete contribution history. GitHub may delay indexing. Visibility changes may take a cache cycle (10 minutes) plus upstream delays to appear.
+
+No credentials are required. Keep the function anonymous. It excludes private and internal repositories, rechecks PR repository visibility, and omits raw events, branches, commit text, PR titles and email addresses.
+
+Run `node --test scripts/github-public.test.mjs` for the privacy checks. After building, run `node scripts/check-footprint.mjs` with Chromium installed to verify the live feed.

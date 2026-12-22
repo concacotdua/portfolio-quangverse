@@ -1,3 +1,4 @@
+import {Footprint} from '../components/bespoke/Footprint'
 import { StudyLink } from '../reader/StudyLink';
 import { Reveal } from '../components/bespoke/Reveal';
 import { ArrowUpRight, Cpu, GitPullRequest } from 'lucide-react';
@@ -163,6 +164,7 @@ export function ProjectsSection({ lang }: ProjectsSectionProps) {
             </Reveal>
           ))}
         </div>
+        <Footprint lang={lang}/>
       </div>
     </section>
   );

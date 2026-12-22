@@ -78,6 +78,11 @@ export default function Commands({
       tag: '◐',
       run: () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
     },
+    {
+      title: vi ? 'Hoạt động GitHub' : 'GitHub activity',
+      tag: 'Public',
+      run: () => navigate('github'),
+    },
     { title: 'GitHub', tag: '↗', href: PROFILE.github },
   ];
   const results = actions.filter((a) => fold(a.title + ' ' + a.tag).includes(fold(query)));

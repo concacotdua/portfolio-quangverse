@@ -1,4 +1,4 @@
-import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
+import { get, head, put, BlobPreconditionFailedError } from '@vercel/blob';
 import { readFile } from 'node:fs/promises';
 
 export class Problem extends Error {
@@ -17,6 +17,13 @@ export async function write(name, data, etag) {
   const text = JSON.stringify(data);
   if (Buffer.byteLength(text) > 3000000) throw new Problem(413);
   try {
+    // The download CDN may prefix compressed JSON's ETag with W/.
+    // Match the storage validator before performing a conditional write.
+    if (etag?.startsWith('W/')) {
+      const meta = await head('studio/' + name + '.json');
+      if (meta.etag !== etag.slice(2)) throw new Problem(409);
+      etag = meta.etag;
+    }
     await put('studio/' + name + '.json', text, {
       access: 'private',
       contentType: 'application/json',

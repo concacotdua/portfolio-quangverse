@@ -23,7 +23,6 @@
   color: var(--muted);
 }
 .git-head a,
-.git-note a,
 .git-state a,
 .git-state button,
 .git-row b {
@@ -109,7 +108,20 @@
   padding: 16px 0;
   border-bottom: 1px solid var(--line);
 }
-.git-note a:hover,
+.git-note a {
+  color: var(--color-emerald-200);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+.git-note a:is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
+}
+.git-note a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
 .git-head a:hover {
   text-decoration: underline;
 }

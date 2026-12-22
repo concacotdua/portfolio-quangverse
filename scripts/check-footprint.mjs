@@ -43,7 +43,16 @@ try {
     await p.locator('.git-filters button').last().click();
     const root = p.locator('html');
     const initial = await root.getAttribute('data-theme');
+    const checkLinks = async () => {
+      const links = p.locator('.git-note a');
+      assert.equal(await links.count(), 2);
+      for (const link of await links.all()) {
+        assert.equal(await link.evaluate((a) => getComputedStyle(a).textDecorationLine), 'underline');
+      }
+    };
+    await checkLinks();
     await p.locator('.theme-trigger').click();
+    await checkLinks();
     assert.equal(await root.getAttribute('data-theme'), initial === 'dark' ? 'light' : 'dark');
     assert.equal(await p.locator('#theme-options').count(), 0);
     assert.equal(requests, 1);

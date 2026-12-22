@@ -113,13 +113,11 @@ try {
     const canvas = await page.locator('.story-world').elementHandle();
     const preference = width === 390 ? 'dark' : 'light';
     await trigger.click();
-    await page.getByRole('button', { name: width === 390 ? 'Tối' : 'Sáng', exact: true }).click();
     assert.equal(await page.locator('html').getAttribute('data-theme'), preference);
     assert.equal(await page.evaluate(() => localStorage.getItem('mq-theme')), preference);
     assert(await canvas.evaluate((el) => el.isConnected));
     assert(Math.abs((await page.evaluate(() => scrollY)) - current) < 3);
     await trigger.click();
-    await page.getByRole('button', { name: 'Theo hệ thống', exact: true }).click();
     assert.equal(
       await page.locator('html').getAttribute('data-theme'),
       width === 390 ? 'light' : 'dark',

@@ -1,5 +1,7 @@
 {
-  "regions": ["sin1"],
+  "regions": [
+    "sin1"
+  ],
   "functions": {
     "api/studio.mjs": {
       "includeFiles": "journal-runtime/seed.json"
@@ -63,6 +65,14 @@
     {
       "source": "/en/journal/:slug/",
       "destination": "/api/read?lang=en&slug=:slug"
+    },
+    {
+      "source": "/recruiter",
+      "destination": "/api/read?format=resume"
+    },
+    {
+      "source": "/recruiter/",
+      "destination": "/api/read?format=resume"
     }
   ]
 }

@@ -18,6 +18,25 @@ assert.throws(() => validate({ ...state.rows[0].draft, topic: 'ghp_' + 'x'.repea
   status: 422,
 });
 const original = state.rows[0];
+assert.throws(() => validate({ ...original.live, extra: true }, true), { status: 422 });
+assert.throws(
+  () =>
+    change(state, {
+      version: state.version,
+      action: 'order',
+      order: state.rows.map(() => original.id),
+    }),
+  { status: 422 },
+);
+assert.throws(
+  () =>
+    change(state, {
+      version: state.version,
+      action: 'resumeSave',
+      resume: { ...state.resume.draft, email: 'invalid' },
+    }),
+  { status: 422 },
+);
 const edit = structuredClone(original.live);
 edit.vi.title = 'draft marker';
 change(state, { id: original.id, post: edit, action: 'save', version: state.version });
@@ -84,17 +103,19 @@ try {
     assert.equal(published(state).length, 3);
     await p.screenshot({ path: '/tmp/qst-' + width + '.png' });
     await btn('Xem trước').click();
-    assert.equal(await p.locator('.proof strong').innerText(), 'Nội dung');
+    assert.equal(await p.locator('.inline-page .prose strong').innerText(), 'Nội dung');
     p.on('dialog', async (d) => {
       assert.notEqual(d.type(), 'alert');
       await d.accept('test-' + width);
     });
+    await btn('Chỉnh sửa').click();
     await btn('Đăng bài').click();
     await p.locator('a[href="/journal/test-' + width + '/"]').waitFor();
     assert.equal(published(state).length, 4);
     await p.goto(base + 'journal/test-' + width + '/', { waitUntil: 'networkidle' });
     assert.equal(await p.locator('article h1').innerText(), 'Bài kiểm thử');
     await p.keyboard.press('Control+Shift+e');
+    await btn('Chỉnh sửa').click();
     await p.locator('.post-title').fill('Bài đã sửa');
     await btn('Cập nhật').click();
     await p

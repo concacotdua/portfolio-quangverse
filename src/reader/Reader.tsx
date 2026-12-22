@@ -1,6 +1,9 @@
 import { SymbolMark } from './Symbol';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Download, Mail } from 'lucide-react';
+import { Hidden } from '../journal/Hidden';
+import type { Resume } from '../journal/model';
+import defaultResume from './resume.json';
 import { PROFILE, type Lang } from '../data/profile';
 import { Navbar } from '../sections/Navbar';
 import { getCase, type Case } from './cases';
@@ -62,19 +65,15 @@ function Diagram({ data, vi }: { data: Case; vi: boolean }) {
   );
 }
 const keys = Object.keys(studies) as Study[];
-function Brief({ lang }: { lang: Lang }) {
+function Brief({ lang, doc }: { lang: Lang; doc: Resume }) {
   const vi = lang === 'vi';
   return (
     <>
       <div className="brief-intro">
         <div>
-          <span className="eyebrow">Product Engineer / Full-stack & AI</span>
-          <h1>{PROFILE.name}</h1>
-          <p>
-            {vi
-              ? 'Hơn 2 năm xây dựng sản phẩm web cho vận hành dịch vụ, thương mại điện tử và GIS. Tôi cũng phát triển công cụ AI giúp người làm phim duyệt nội dung trước khi dựng.'
-              : '2+ years building web products for field services, commerce and GIS. I also build AI tools that let creators review content before rendering video.'}
-          </p>
+          <span className="eyebrow">{doc.role}</span>
+          <h1>{doc.name}</h1>
+          <p>{doc[lang]}</p>
         </div>
         <aside>
           <a className="download" href={cv(lang)} download>
@@ -85,33 +84,28 @@ function Brief({ lang }: { lang: Lang }) {
             <Download size={16} />
             {vi ? 'CV tiếng Anh' : 'Vietnamese CV'}
           </a>
-          <a href={'mailto:' + PROFILE.email}>
+          <a href={'mailto:' + doc.email}>
             <Mail size={16} />
-            {PROFILE.email}
+            {doc.email}
           </a>
         </aside>
       </div>
       <h2>{vi ? 'Kinh nghiệm & đóng góp' : 'Experience & contributions'}</h2>
-      {keys.map((k) => {
-        const d = getCase(k, lang);
-        const exp = PROFILE.experiences.find((e) => e.id === k);
-        return (
-          <a key={k} className="record" href={url(k, lang)}>
-            <div>
-              <small>{exp?.period[lang] ?? 'Open source · PR #500'}</small>
-              <h3>{studies[k]}</h3>
-            </div>
-            <div>
-              <p>{d.narrative[2]}</p>
-              <strong>{d.outcome}</strong>
-            </div>
-            <ArrowUpRight size={21} />
-          </a>
-        );
-      })}
+      {doc.records.map(({ key, [lang]: item }) => (
+        <a key={key} className="record" href={url(key as Study, lang)}>
+          <div>
+            <small>{item.period}</small>
+            <h3>{item.title}</h3>
+          </div>
+          <div>
+            <p>{item.summary}</p>
+            <strong>{item.result}</strong>
+          </div>
+          <ArrowUpRight size={21} />
+        </a>
+      ))}
       <div className="tools">
-        <b>{vi ? 'Công nghệ chính' : 'Core tools'}</b>React · Next.js · TypeScript · Node.js · MySQL
-        · PostgreSQL · Rust · Playwright
+        <b>{vi ? 'Công nghệ chính' : 'Core tools'}</b> {doc.skills}
       </div>
     </>
   );
@@ -159,7 +153,13 @@ function StudyPage({ id, lang }: { id: Study; lang: Lang }) {
   );
 }
 
-export default function Reader({ view }: { view: Study | 'recruiter' }) {
+export default function Reader({
+  view,
+  resume = defaultResume,
+}: {
+  view: Study | 'recruiter';
+  resume?: Resume;
+}) {
   const [lang, setLang] = useState<Lang>('vi');
   useEffect(() => {
     if (new URLSearchParams(location.search).get('lang') === 'en') setLang('en');
@@ -180,7 +180,7 @@ export default function Reader({ view }: { view: Study | 'recruiter' }) {
           : ['top', 'experience', 'projects', 'skills', 'contact'][target]),
     );
   }
-  return (
+  const screen = (lang: Lang, doc: Resume) => (
     <>
       <Navbar
         view={view}
@@ -190,7 +190,11 @@ export default function Reader({ view }: { view: Study | 'recruiter' }) {
         onNavigate={navigate}
       />
       <main className="reader">
-        {view === 'recruiter' ? <Brief lang={lang} /> : <StudyPage id={view} lang={lang} />}
+        {view === 'recruiter' ? (
+          <Brief lang={lang} doc={doc} />
+        ) : (
+          <StudyPage id={view} lang={lang} />
+        )}
         <footer>
           <a href={url('home', lang)}>
             ← {lang === 'vi' ? 'Khám phá portfolio' : 'Explore portfolio'}
@@ -199,5 +203,12 @@ export default function Reader({ view }: { view: Study | 'recruiter' }) {
         </footer>
       </main>
     </>
+  );
+  return view === 'recruiter' ? (
+    <Hidden lang={lang} slug="" resumeMode>
+      {(canvas) => screen(canvas?.lang ?? lang, canvas?.resume ?? resume)}
+    </Hidden>
+  ) : (
+    screen(lang, resume)
   );
 }

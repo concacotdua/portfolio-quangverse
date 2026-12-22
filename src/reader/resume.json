@@ -1,0 +1,55 @@
+{
+  "name": "Nguyễn Ngọc Quang",
+  "email": "nnquang1406@gmail.com",
+  "role": "Product Engineer / Full-stack & AI",
+  "skills": "React · Next.js · TypeScript · Node.js · MySQL · PostgreSQL · Rust · Playwright",
+  "vi": "Hơn 2 năm xây dựng sản phẩm web cho vận hành dịch vụ, thương mại điện tử và GIS. Tôi cũng phát triển công cụ AI giúp người làm phim duyệt nội dung trước khi dựng.",
+  "en": "2+ years building web products for field services, commerce and GIS. I also build AI tools that let creators review content before rendering video.",
+  "records": [
+    {
+      "key": "vuatho",
+      "vi": {
+        "title": "Vua Thợ Business",
+        "period": "09/2024 – Nay",
+        "summary": "Tôi xây cổng đối tác, sinh kiểu TypeScript cho cả hai giao diện từ OpenAPI và kết nối cập nhật trực tiếp qua Socket.IO.",
+        "result": "Kiểm thử mô phỏng · 36 đối tác · 168 chi nhánh"
+      },
+      "en": {
+        "title": "Vua Thợ Business",
+        "period": "Sep 2024 – Present",
+        "summary": "I built the partner portal, generated TypeScript types for both interfaces from OpenAPI and wired live updates through Socket.IO.",
+        "result": "36 simulated partners · 168 simulated branches"
+      }
+    },
+    {
+      "key": "igeo",
+      "vi": {
+        "title": "IGEO",
+        "period": "03/2024 – 07/2024",
+        "summary": "Tôi chuyển dữ liệu bản đồ giấy thành các lớp GIS chuẩn hóa, xây API Node.js và giao diện bản đồ bằng React.",
+        "result": "Số hóa · API · Triển khai"
+      },
+      "en": {
+        "title": "IGEO",
+        "period": "Mar 2024 – Jul 2024",
+        "summary": "I converted paper map data into standardized GIS layers, built a Node.js API and developed the map interface in React.",
+        "result": "Digitization · API · Deployment"
+      }
+    },
+    {
+      "key": "giong",
+      "vi": {
+        "title": "Gióng Runtime",
+        "period": "Open source · PR #500",
+        "summary": "Tôi thêm tùy chọn gzip mức 1 cho phản hồi tối đa 16 KiB. Người sử dụng runtime chủ động bật tùy chọn này.",
+        "result": "17 µs → 7 µs · AMD64 · HTML 5 KB"
+      },
+      "en": {
+        "title": "Gióng Runtime",
+        "period": "Open source · PR #500",
+        "summary": "I implemented opt-in level 1 gzip for responses up to 16 KiB. Runtime users explicitly enable the path.",
+        "result": "17 µs → 7 µs · AMD64 · HTML 5 KB"
+      }
+    }
+  ]
+}

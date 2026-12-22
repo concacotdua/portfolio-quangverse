@@ -27,3 +27,13 @@ export function render(lang: Lang, slug: string, data: Published) {
     </Suspense>,
   );
 }
+
+import Reader from '../reader/Reader';
+import type { Resume } from './model';
+export function renderResume(resume: Resume) {
+  return renderToString(
+    <Suspense>
+      <Reader view="recruiter" resume={resume} />
+    </Suspense>,
+  );
+}

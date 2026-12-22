@@ -91,3 +91,13 @@ Production renders the journal, RSS feeds and sitemap from a private Vercel Blob
 The authoring API needs production-only BLOB_READ_WRITE_TOKEN and JOURNAL_PASSWORD_HASH. Use a high-entropy random password and configure its SHA-256 digest as a sensitive server variable. The authoring origin is restricted to the production hostname. No development backdoor is included. Sessions expire after four hours and a new login replaces the previous session.
 
 Run `npm run build` then `node scripts/test-studio.mjs` to exercise the editor with isolated data. Never commit an export containing drafts or credentials.
+
+### Inline editing
+
+The web résumé and journal share a versioned JSON document. Each has an independent draft and published revision. Reordering the journal updates its public ordering after confirmation. The web résumé references three existing case studies. Downloadable CVs remain separate files.
+
+For local editing, generate a separate random password, store it in a password manager and set its SHA-256 hex digest as `LOCAL_STUDIO_HASH` in an ignored `.env.local`. Run `npm run dev` on loopback. The first write creates `.studio-local/journal.json` using an atomic rename. Keep that directory outside Git and deployments. With no local digest the authoring endpoint stays disabled.
+
+Local changes never sync to production automatically. Production writes conditional updates to private Blob storage and serves the new public revision on the next request without a rebuild. On a conflict, export the current edits before reloading. The export contains unencrypted JSON for the open draft or, from the library, the published posts. It is not a complete backup. No GitHub write credentials are required.
+
+Run `node scripts/test-inline.mjs` with `CHROME` set to a Chromium executable for an isolated local session and persistence check.

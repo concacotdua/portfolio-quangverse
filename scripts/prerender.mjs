@@ -1,3 +1,4 @@
+import { parseState } from '../server/schema.mjs';
 import { publishJournal } from './journal.mjs';
 // Match Vite's production JSX runtime when loading external React modules.
 process.env.NODE_ENV = 'production';
@@ -67,6 +68,7 @@ try {
       .replaceAll('https://mini-quang.vercel.app/"', 'https://mini-quang.vercel.app/' + view + '/"')
       .replace(/<link rel="preload" as="image"[^>]+>/, styles)
       .replace('<div id="root"></div>', () => '<div id="root">' + body + '</div>');
+    if (process.env.VERCEL && view === 'recruiter') continue;
     await mkdir('dist/' + view, { recursive: true });
     await writeFile('dist/' + view + '/index.html', doc);
   }
@@ -88,7 +90,7 @@ try {
     },
   });
   const { seed } = await import(pathToFileURL(resolve(outDir, 'entry.mjs')));
-  await writeFile(outDir + '/seed.json', JSON.stringify(seed));
+  await writeFile(outDir + '/seed.json', JSON.stringify(parseState(seed)));
   await writeFile(
     outDir + '/shell.json',
     JSON.stringify({ html, manifest, views: Object.keys(views) }),

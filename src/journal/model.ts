@@ -13,7 +13,8 @@ export type PublicIndex = Omit<DocumentPost, 'refs' | 'vi' | 'en'> & {
   vi: Omit<Copy, 'sections'>;
   en: Omit<Copy, 'sections'>;
 };
-export type Published = { posts: PublicIndex[]; article?: DocumentPost };
+export type Resume = typeof import('../reader/resume.json');
+export type Published = { resume?: Resume; posts: PublicIndex[]; article?: DocumentPost };
 export type Row = {
   id: string;
   draft: DocumentPost;
@@ -21,4 +22,9 @@ export type Row = {
   deleted?: boolean;
   locked?: boolean;
 };
-export type State = { rows: Row[]; version: number; selected?: string };
+export type State = {
+  resume?: { draft: Resume; live: Resume };
+  rows: Row[];
+  version: number;
+  selected?: string;
+};

@@ -1,12 +1,8 @@
 import { get, head, put, BlobPreconditionFailedError } from '@vercel/blob';
 import { readFile } from 'node:fs/promises';
 
-export class Problem extends Error {
-  constructor(status) {
-    super(String(status));
-    this.status = status;
-  }
-}
+import { parseState, Problem } from './schema.mjs';
+export { Problem };
 export async function read(name) {
   const file = await get('studio/' + name + '.json', { access: 'private', useCache: false });
   if (!file) return { etag: null, data: null };
@@ -39,6 +35,7 @@ export async function write(name, data, etag) {
 export async function load() {
   const record = await read('journal');
   if (!record.data) record.data = JSON.parse(await readFile('journal-runtime/seed.json', 'utf8'));
+  record.data = parseState(record.data);
   return record;
 }
 export function published(data) {

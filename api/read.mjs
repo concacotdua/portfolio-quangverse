@@ -50,7 +50,7 @@ export default async function handler(req, res) {
     const { slug = '', lang = 'vi', format = 'html' } = req.query;
     if (
       !['vi', 'en'].includes(lang) ||
-      !['map', 'list', 'html'].includes(format) ||
+      !['map', 'list', 'html', 'resume'].includes(format) ||
       typeof slug !== 'string' ||
       slug.length > 84 ||
       (slug && slug !== 'feed.xml' && !/^[a-z0-9-]+$/.test(slug))
@@ -59,6 +59,31 @@ export default async function handler(req, res) {
       return res.end();
     }
     const { data } = await load();
+    if (format === 'resume') {
+      const { html, manifest } = JSON.parse(await readFile('journal-runtime/shell.json', 'utf8'));
+      const runtime = await import(pathToFileURL(resolve('journal-runtime/entry.mjs')).href);
+      const resume = data.resume.live;
+      const body = runtime.renderResume(resume);
+      const payload = JSON.stringify({ resume }).replaceAll('<', '\\u003c');
+      const styles = manifest['src/reader/Reader.tsx'].css
+        .map((file) => '<link rel="stylesheet" href="/' + file + '">')
+        .join('');
+      const doc = html
+        .replace(/<title>.*?<\/title>/, '<title>Hồ sơ nhanh · Nguyễn Ngọc Quang</title>')
+        .replaceAll('https://mini-quang.vercel.app/"', 'https://mini-quang.vercel.app/recruiter/"')
+        .replace(/<link rel="preload" as="image"[^>]+>/, styles)
+        .replace(
+          '<div id="root"></div>',
+          () =>
+            '<div id="root">' +
+            body +
+            '</div><script id="journal-data" type="application/json">' +
+            payload +
+            '</script>',
+        );
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.end(doc);
+    }
     const text = await page(published(data), { lang, slug, format });
     if (!text) {
       res.statusCode = 404;

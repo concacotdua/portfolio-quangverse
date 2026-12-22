@@ -159,17 +159,18 @@ export function Navbar({
             </span>
           </div>
 
-          <ThemePicker lang={lang} />
-          <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/15" />
-          <a
-            href={PROFILE.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub Profile"
-            className="flex size-10 items-center justify-center rounded-full text-zinc-200 transition-colors hover:bg-emerald-500/10 hover:text-emerald-300"
-          >
-            <Github className="size-5" />
-          </a>
+          <div className="flex items-center gap-1.5">
+            <ThemePicker lang={lang} />
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub Profile"
+              className="flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-200 transition-colors hover:bg-emerald-500/10 hover:text-emerald-300"
+            >
+              <Github className="size-5" />
+            </a>
+          </div>
         </div>
       </div>
     </header>

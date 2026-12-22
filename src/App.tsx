@@ -44,7 +44,7 @@ export default function App({
   if (view !== 'home')
     return (
       <Suspense>
-        <Reader view={view} />
+        <Reader view={view} resume={data?.resume} />
       </Suspense>
     );
   return <Story />;

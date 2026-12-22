@@ -1,5 +1,6 @@
 import { Plate } from './Plate';
-import { lazy, Suspense, useState, useEffect } from 'react';
+import { useState } from 'react';
+import { Hidden } from './Hidden';
 import type { Lang } from '../data/profile';
 import { Navbar } from '../sections/Navbar';
 import { url } from '../reader/routes';
@@ -8,7 +9,6 @@ import { essays } from './essays';
 import type { PublicIndex as Post, Published } from './model';
 import { Blocks } from './Body';
 import './journal.css';
-const Studio = lazy(() => import('./Studio'));
 
 function Experiment({ id, vi }: { id: number; vi: boolean }) {
   const [value, set] = useState([16384, 23, 1][id]);
@@ -76,17 +76,25 @@ function PostLink({ post, lang }: { post: Post; lang: Lang }) {
     </a>
   );
 }
-export default function Journal({
-  lang,
-  slug,
-  data,
-}: {
-  lang: Lang;
-  slug: string;
-  data?: Published;
-}) {
+export default function Journal(props: { lang: Lang; slug: string; data?: Published }) {
+  return (
+    <Hidden lang={props.lang} slug={props.slug}>
+      {(canvas) => {
+        if (!canvas) return <JournalPage {...props} />;
+        const article = canvas.article;
+        const posts = article
+          ? [article, ...canvas.posts.filter((p) => p.slug !== article.slug)]
+          : canvas.posts;
+        return (
+          <JournalPage lang={canvas.lang} slug={article?.slug ?? '!'} data={{ posts, article }} />
+        );
+      }}
+    </Hidden>
+  );
+}
+function JournalPage({ lang, slug, data }: { lang: Lang; slug: string; data?: Published }) {
   const posts: Post[] = data?.posts ?? initial.map((p, art) => ({ ...p, art }));
-  const post = posts.find((p) => p.slug === slug);
+  const post = data?.article ?? posts.find((p) => p.slug === slug);
   const vi = lang === 'vi';
   const id = post ? posts.indexOf(post) : -1;
   const demo = initial.findIndex((p) => p.slug === slug);
@@ -95,38 +103,6 @@ export default function Journal({
     : !data && demo >= 0
       ? essays[initial[demo].slug]
       : undefined;
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const shortcut = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.code === 'KeyE') {
-        e.preventDefault();
-        setOpen(true);
-      }
-    };
-    let taps: number[] = [];
-    const tap = (e: MouseEvent) => {
-      if (!(e.target instanceof Element) || !e.target.closest('.journal h1')) return;
-      taps = taps.filter((t) => Date.now() - t < 2600);
-      taps.push(Date.now());
-      if (taps.length === 5) {
-        window.getSelection()?.removeAllRanges();
-        setOpen(true);
-        taps = [];
-      }
-    };
-    window.addEventListener('keydown', shortcut);
-    window.addEventListener('click', tap);
-    return () => {
-      window.removeEventListener('keydown', shortcut);
-      window.removeEventListener('click', tap);
-    };
-  }, []);
-  if (open)
-    return (
-      <Suspense fallback={<p className="p-8">Đang mở trình biên tập…</p>}>
-        <Studio slug={slug} close={() => setOpen(false)} />
-      </Suspense>
-    );
   const home = url('home', lang);
   function navigate(target: string | number) {
     location.assign(
@@ -155,7 +131,7 @@ export default function Journal({
             <div className="headline">
               <div>
                 <small>{post.topic}</small>
-                <h1>{post[lang].title}</h1>
+                <h1>{post[lang].title || 'Tiêu đề bài viết'}</h1>
                 <p className="byline">
                   Nguyễn Ngọc Quang ·{' '}
                   <time dateTime={post.date}>{post.date.split('-').reverse().join('.')}</time>
@@ -182,7 +158,7 @@ export default function Journal({
                     <small>{vi ? 'Mã nguồn & số liệu' : 'Code & evidence'}</small>
                     <div className="sources">
                       {body.refs.map(([name, href]) => (
-                        <a key={href} href={href}>
+                        <a key={href} href={/^(https:\/\/|\/(?!\/))/.test(href) ? href : undefined}>
                           {name} ↗
                         </a>
                       ))}

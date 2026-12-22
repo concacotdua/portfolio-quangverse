@@ -45,7 +45,11 @@ export function Blocks({ sections, demo }: { sections: Block[]; demo?: ReactNode
     <section key={i} id={'part-' + (i + 1)}>
       <h2>{title}</h2>
       <Paragraph value={a} />
-      <Paragraph value={b} />
+      {b && (
+        <div style={{ display: 'contents' }} data-copy="second">
+          <Paragraph value={b} />
+        </div>
+      )}
       {i === 1 && demo}
     </section>
   ));

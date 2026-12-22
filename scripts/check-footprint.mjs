@@ -41,9 +41,11 @@ try {
     await p.locator('.git-filters button').nth(1).click();
     await p.waitForSelector('.git-row[href*="/pull/"]', { timeout: 3000 });
     await p.locator('.git-filters button').last().click();
+    const root = p.locator('html');
+    const initial = await root.getAttribute('data-theme');
     await p.locator('.theme-trigger').click();
-    const menu = await p.locator('#theme-options').boundingBox();
-    assert(menu.x >= 0 && menu.x + menu.width <= width);
+    assert.equal(await root.getAttribute('data-theme'), initial === 'dark' ? 'light' : 'dark');
+    assert.equal(await p.locator('#theme-options').count(), 0);
     assert.equal(requests, 1);
     assert.deepEqual(errors, []);
     console.log(width, 'OK');

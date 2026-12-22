@@ -195,8 +195,19 @@ html { scroll-padding-top: var(--story-offset, 64px); }
   to { opacity: 1; transform: none; }
 }
 
-:root[data-theme="light"] .theme-trigger svg:last-child,
-:root:not([data-theme="light"]) .theme-trigger svg:first-child { display:none; }
+.theme-trigger svg { grid-area: 1 / 1; }
+:root[data-theme="light"] .theme-trigger .to-light,
+:root[data-theme="dark"] .theme-trigger .to-dark { display: none; }
+:root[data-theme="light"] .theme-trigger .lucide-moon,
+:root[data-theme="dark"] .theme-trigger .lucide-sun {
+  opacity: 0;
+  transform: rotate(-35deg) scale(.55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-trigger svg {
+    transition: opacity 140ms ease-out, transform 180ms cubic-bezier(.2,.75,.3,1);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .chapter-reveal[data-visible="false"]:not(:focus-within) { opacity:0; transform: translateY(24px); }
   .chapter-reveal[data-visible="true"] { transition-property: opacity, transform; transition-duration: 450ms; transition-timing-function: ease-out; }

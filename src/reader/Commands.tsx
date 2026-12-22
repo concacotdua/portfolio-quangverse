@@ -3,7 +3,7 @@ import { journalPath } from '../journal/index';
 import { useEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { PROFILE, type Lang } from '../data/profile';
-import { applyTheme } from '../components/bespoke/ThemePicker';
+import { toggleTheme } from '../components/bespoke/ThemePicker';
 import { url, cv, studies, type Study, type View } from './routes';
 import './commands.css';
 
@@ -79,7 +79,7 @@ export default function Commands({
     {
       title: vi ? 'Đổi giao diện sáng / tối' : 'Switch light / dark theme',
       tag: '◐',
-      run: () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
+      run: toggleTheme,
     },
     {
       title: vi ? 'Hoạt động GitHub' : 'GitHub activity',

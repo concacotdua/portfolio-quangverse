@@ -212,3 +212,33 @@ html { scroll-padding-top: var(--story-offset, 64px); }
   .chapter-reveal[data-visible="false"]:not(:focus-within) { opacity:0; transform: translateY(24px); }
   .chapter-reveal[data-visible="true"] { transition-property: opacity, transform; transition-duration: 450ms; transition-timing-function: ease-out; }
 }
+
+.index-sheet,
+.from-index body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+.index-sheet {
+  background: #fafafa;
+  box-shadow: 0 -10px 35px #05050442, inset 0 1px 0 #fff9;
+}
+.from-index body::after { background: #07090e; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .from-index body::after { animation: enter-story 480ms ease-out; }
+  .from-index #story-background canvas,
+  .from-index .journey-stage canvas,
+  .from-index .quang-poster {
+    animation: portal-scene-awake 550ms cubic-bezier(.22,.75,.3,1) backwards;
+  }
+  @keyframes enter-story {
+    from { visibility: visible; opacity: 1; }
+    to { visibility: visible; opacity: 0; }
+  }
+  @keyframes portal-scene-awake {
+    from { opacity: 0; scale: .95; }
+    to { opacity: 1; scale: 1; }
+  }
+}

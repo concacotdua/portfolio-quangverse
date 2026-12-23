@@ -6,6 +6,12 @@
       // Resolve before CSS paints, including when storage is unavailable.
       (() => {
         const root = document.documentElement;
+        const entry = new URL(location.href);
+        if (entry.searchParams.get('from') === 'index') {
+          root.classList.add('from-index');
+          entry.searchParams.delete('from');
+          history.replaceState(history.state, '', entry);
+        }
         let mode = 'system';
         try {
           const saved = localStorage.getItem('mq-theme');

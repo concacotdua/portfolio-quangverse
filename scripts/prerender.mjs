@@ -84,7 +84,10 @@ try {
     jsx: 'automatic',
     loader: { '.css': 'empty' },
     minify: true,
-    define: { 'process.env.NODE_ENV': '"production"' },
+    define: {
+      'import.meta.env.VITE_INDEX_URL': JSON.stringify(process.env.VITE_INDEX_URL || ''),
+      'import.meta.env.DEV': 'false',
+      'process.env.NODE_ENV': '"production"' },
     banner: {
       js: "import {createRequire} from 'node:module';const require=createRequire(import.meta.url);",
     },

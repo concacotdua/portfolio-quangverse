@@ -1,3 +1,4 @@
+import { IndexLink } from '../components/IndexLink';
 import { ThemePicker } from '../components/bespoke/ThemePicker';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { url, type View } from '../reader/routes';
@@ -41,7 +42,7 @@ export function Navbar({
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 border-b border-white/[0.06] bg-paper/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-2 min-[360px]:px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1 px-2 min-[360px]:gap-2 min-[360px]:px-4 sm:px-6 lg:px-8">
         <a
           href={view === 'journal' ? url('home', lang) : '#top'}
           onClick={(e) => {
@@ -62,12 +63,12 @@ export function Navbar({
             height={36}
             className="size-9 rounded-full object-cover ring-1 ring-white/15 transition-shadow duration-150 group-hover:ring-emerald-300/70"
           />
-          <span className="hidden min-[400px]:inline whitespace-nowrap font-display tracking-tight sm:text-base">
+          <span className="hidden min-[500px]:inline whitespace-nowrap font-display tracking-tight sm:text-base">
             {PROFILE.shortName}
           </span>
         </a>
 
-        <nav className="hidden items-center gap-1 min-[1100px]:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 min-[1210px]:flex" aria-label="Primary">
           {links.map((link) => {
             const isActive = activeChapter === link.chapterIndex;
             return (
@@ -85,7 +86,7 @@ export function Navbar({
                 }`}
               >
                 <span
-                  className={`hidden min-[1220px]:inline font-mono text-[11px] ${
+                  className={`hidden min-[1370px]:inline font-mono text-[11px] ${
                     isActive
                       ? 'text-emerald-300'
                       : 'text-emerald-400/70 group-hover:text-emerald-300'
@@ -106,7 +107,8 @@ export function Navbar({
           </a>
         </nav>
 
-        <div className="flex items-center gap-0.5 min-[360px]:gap-1.5 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-0.5 min-[360px]:gap-1.5 sm:gap-2.5">
+          <IndexLink lang={lang} />
           <button
             type="button"
             aria-label={vi ? 'Tìm kiếm và lệnh' : 'Search and commands'}

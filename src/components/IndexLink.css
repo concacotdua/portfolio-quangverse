@@ -1,0 +1,144 @@
+.index-link {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px 0 5px;
+  border: 1px solid #596177;
+  border-radius: 999px;
+  background: #232634;
+  color: #fafafa;
+  font-size: 13px;
+  font-weight: 690;
+  white-space: nowrap;
+}
+
+.index-medallion {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  border: 1px solid #d4dae9;
+  background: #fafafa;
+  transform: translate(var(--portal-x, 0px), var(--portal-y, 0px));
+}
+
+.index-core {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #91a4ff;
+  box-shadow: 0 0 0 3px #91a4ff38;
+}
+
+.index-link:is(:hover, :focus-visible) .index-core {
+  box-shadow:
+    0 0 0 5px #91a4ff48,
+    0 0 9px #91a4ff60;
+}
+
+.index-link:focus-visible {
+  outline: 2px solid #a9b5f5;
+  outline-offset: 3px;
+}
+
+.index-preview {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .index-preview {
+    display: grid;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    width: 116px;
+    gap: 6px;
+    padding: 4px;
+    border: 1px solid #b2bbd2;
+    background: #171b1a;
+    color: #fafafa;
+    font:
+      500 10px var(--font-mono),
+      monospace;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .index-preview-page {
+    display: grid;
+    gap: 4px;
+    padding: 10px 8px;
+    background: #fafafa;
+    border-radius: 5px;
+    color: #20242e;
+  }
+
+  .index-preview-name {
+    border-top: 0;
+    padding-block: 5px 2px;
+    font:
+      700 14px/0.95 system-ui,
+      sans-serif;
+    letter-spacing: -0.06em;
+    white-space: normal;
+  }
+
+  .index-preview i {
+    height: 1px;
+    background: #b2bbd2;
+  }
+  .index-preview > span:last-child {
+    padding: 0 4px 4px;
+  }
+  .index-link:is(:hover, :focus-visible) .index-preview {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .index-medallion,
+  .index-core {
+    transition:
+      transform 150ms ease-out,
+      box-shadow 150ms ease-out;
+  }
+  .index-preview {
+    transition:
+      opacity 150ms ease-out,
+      visibility 150ms;
+  }
+}
+
+@media (max-width: 480px) {
+  .index-link {
+    padding-inline: 4px 7px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .index-medallion {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (max-width: 359px) {
+  .index-link {
+    padding-inline: 3px 4px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .index-medallion {
+    width: 16px;
+    height: 16px;
+  }
+  .index-core {
+    width: 6px;
+    height: 6px;
+  }
+}
